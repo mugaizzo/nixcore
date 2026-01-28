@@ -5,8 +5,13 @@
   ...
 }: let
   cfg = config.udr;
+  yamlFormat = pkgs.formats.yaml {};
 in {
   options.udr = {
+    generated = lib.mkOption {
+      type = lib.types.path;
+      description = "Path to generated config.yaml";
+    };
     db_uri = lib.mkOption {
       type = lib.types.str;
       default = "mongodb://localhost/open5gs";
@@ -293,78 +298,79 @@ in {
   };
 
   config = {
-    udr.generated = lib.mkOption {
-      type = lib.types.package;
-      internal = true;
-      default = let
-        # Helper to clean up null values from attrsets
-        filterNulls = lib.filterAttrs (n: v: v != null);
-      in
-        pkgs.writeText "udr.yaml" (lib.generators.toYAML {} (filterNulls {
-          db_uri = cfg.db_uri;
+    udr = {
+      generated = 
+        let
+          # Helper to clean up null values from attrsets
+          filterNulls = lib.filterAttrs (n: v: v != null);
 
-          logger =
-            {
-              file = {
-                path = cfg.logger.file.path;
-              };
-            }
-            // lib.optionalAttrs (cfg.logger.level != null) {
-              level = cfg.logger.level;
-            };
+          yamlContent = filterNulls {
+            db_uri = cfg.db_uri;
 
-          global = {
-            max =
+            logger =
               {
-                ue = cfg.global.max.ue;
+                file = {
+                  path = cfg.logger.file.path;
+                };
               }
-              // lib.optionalAttrs (cfg.global.max.peer != null) {
-                peer = cfg.global.max.peer;
+              // lib.optionalAttrs (cfg.logger.level != null) {
+                level = cfg.logger.level;
               };
-          };
 
-          udr = {
-            sbi = {
-              server = map filterNulls cfg.sbi.server;
-              client =
-                filterNulls {
-                  nrf = cfg.sbi.client.nrf;
-                  scp = cfg.sbi.client.scp;
+            global = {
+              max =
+                {
+                  ue = cfg.global.max.ue;
                 }
-                // lib.optionalAttrs (cfg.sbi.client.delegated != null) {
-                  delegated = let
-                    delegated = cfg.sbi.client.delegated;
-                  in
-                    filterNulls {
-                      nrf =
-                        if delegated.nrf != null
-                        then filterNulls delegated.nrf
-                        else null;
-                      scp =
-                        if delegated.scp != null
-                        then filterNulls delegated.scp
-                        else null;
-                    };
+                // lib.optionalAttrs (cfg.global.max.peer != null) {
+                  peer = cfg.global.max.peer;
                 };
             };
-          };
 
-          default =
-            if cfg.default.tls != null
-            then {
-              tls = filterNulls {
-                server =
-                  if cfg.default.tls.server != null
-                  then filterNulls cfg.default.tls.server
-                  else null;
+            udr = {
+              sbi = {
+                server = map filterNulls cfg.sbi.server;
                 client =
-                  if cfg.default.tls.client != null
-                  then filterNulls cfg.default.tls.client
-                  else null;
+                  filterNulls {
+                    nrf = cfg.sbi.client.nrf;
+                    scp = cfg.sbi.client.scp;
+                  }
+                  // lib.optionalAttrs (cfg.sbi.client.delegated != null) {
+                    delegated = let
+                      delegated = cfg.sbi.client.delegated;
+                    in
+                      filterNulls {
+                        nrf =
+                          if delegated.nrf != null
+                          then filterNulls delegated.nrf
+                          else null;
+                        scp =
+                          if delegated.scp != null
+                          then filterNulls delegated.scp
+                          else null;
+                      };
+                  };
               };
-            }
-            else null;
-        }));
+            };
+
+            default =
+              if cfg.default.tls != null
+              then {
+                tls = filterNulls {
+                  server =
+                    if cfg.default.tls.server != null
+                    then filterNulls cfg.default.tls.server
+                    else null;
+                  client =
+                    if cfg.default.tls.client != null
+                    then filterNulls cfg.default.tls.client
+                    else null;
+                };
+              }
+              else null;
+          };
+        in
+          yamlFormat.generate "udr.yaml" yamlContent;
     };
   };
 }

@@ -54,6 +54,14 @@
           smf-yaml = (buildYaml ./modules/smf-config.nix).smf.generated;
           upf-yaml = (buildYaml ./modules/upf-config.nix).upf.generated;
           udr-yaml = (buildYaml ./modules/udr-config.nix).udr.generated;
+
+          # Generate all YAML configs in one package
+          all-yaml = pkgs.runCommand "open5gs-configs" {} ''
+            mkdir -p $out
+            cp ${(buildYaml ./modules/smf-config.nix).smf.generated} $out/smf.yaml
+            cp ${(buildYaml ./modules/upf-config.nix).upf.generated} $out/upf.yaml
+            cp ${(buildYaml ./modules/udr-config.nix).udr.generated} $out/udr.yaml
+          '';
         };
 
         # Development shell
@@ -69,7 +77,6 @@
           mkSMFConfig = import ./modules/smf-config.nix;
           mkUPFConfig = import ./modules/upf-config.nix;
           mkUDRConfig = import ./modules/udr-config.nix;
-
         };
       }
     );

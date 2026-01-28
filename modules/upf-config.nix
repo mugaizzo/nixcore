@@ -5,14 +5,20 @@
   ...
 }: let
   cfg = config.upf;
+  yamlFormat = pkgs.formats.yaml {};
 in {
   options.upf = {
+    generated = lib.mkOption {
+      type = lib.types.path;
+      description = "Path to generated config.yaml";
+    };
+
     logger = {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
           default = "@localstatedir@/log/open5gs/upf.log";
-          description =  ''
+          description = ''
             Path to the UPF log file.
           '';
           example = "/var/log/open5gs/upf.log";
@@ -22,7 +28,7 @@ in {
       level = lib.mkOption {
         type = lib.types.nullOr (lib.types.enum ["fatal" "error" "warn" "info" "debug" "trace"]);
         default = null;
-        description =  ''
+        description = ''
           Log level: fatal, error, warn, info (default), debug, or trace.
         '';
         example = "info";
@@ -34,7 +40,7 @@ in {
         ue = lib.mkOption {
           type = lib.types.ints.positive;
           default = 1024;
-          description =  ''
+          description = ''
             Maximum number of UE connections. Can be increased depending on memory size.
           '';
           example = 2048;
@@ -43,7 +49,7 @@ in {
         peer = lib.mkOption {
           type = lib.types.nullOr lib.types.ints.positive;
           default = null;
-          description =  ''
+          description = ''
             Maximum number of peer connections.
           '';
           example = 64;
@@ -58,19 +64,19 @@ in {
             address = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description =  "PFCP server address";
+              description = "PFCP server address";
               example = "127.0.0.7";
             };
             dev = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description =  "Network device for PFCP server";
+              description = "Network device for PFCP server";
               example = "eth0";
             };
             advertise = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description =  "Override PFCP address to be advertised to SMF";
+              description = "Override PFCP address to be advertised to SMF";
               example = "open5gs-upf.svc.local";
             };
           };
@@ -78,7 +84,7 @@ in {
         default = [
           {address = "127.0.0.7";}
         ];
-        description =  ''
+        description = ''
           PFCP server configuration.
         '';
       };
@@ -89,15 +95,15 @@ in {
             options = {
               address = lib.mkOption {
                 type = lib.types.str;
-                description =  "SMF address for UPF PFCP client to associate";
+                description = "SMF address for UPF PFCP client to associate";
               };
             };
           }));
           default = null;
-          description =  ''
+          description = ''
             UPF PFCP Client tries to associate with these SMF PFCP Servers.
           '';
-          example = lib.literalExpression ''[ { address = "127.0.0.4"; } ]'';
+          example = lib.literalExpression ''[{ address = "127.0.0.4"; }]'';
         };
       };
     };
@@ -109,43 +115,43 @@ in {
             address = lib.mkOption {
               type = lib.types.nullOr (lib.types.either lib.types.str (lib.types.listOf lib.types.str));
               default = null;
-              description =  "GTP-U server address(es)";
-              example = lib.literalExpression ''[ "127.0.0.7" "::1" ]'';
+              description = "GTP-U server address(es)";
+              example = lib.literalExpression ''["127.0.0.7" "::1"]'';
             };
             dev = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description =  "Network device for GTP-U server";
+              description = "Network device for GTP-U server";
               example = "ens3";
             };
             advertise = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description =  "Override GTP-U address to be advertised inside S1AP messages";
+              description = "Override GTP-U address to be advertised inside S1AP messages";
               example = "upf1.5gc.mnc001.mcc001.3gppnetwork.org";
             };
             teid_range_indication = lib.mkOption {
               type = lib.types.nullOr lib.types.ints.unsigned;
               default = null;
-              description =  "TEID range indication for User Plane IP Resource information";
+              description = "TEID range indication for User Plane IP Resource information";
               example = 4;
             };
             teid_range = lib.mkOption {
               type = lib.types.nullOr lib.types.ints.unsigned;
               default = null;
-              description =  "TEID range value";
+              description = "TEID range value";
               example = 10;
             };
             network_instance = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description =  "Network instance identifier";
+              description = "Network instance identifier";
               example = "internet";
             };
             source_interface = lib.mkOption {
               type = lib.types.nullOr lib.types.ints.unsigned;
               default = null;
-              description =  "Source interface (0 = Access, 1 = Core)";
+              description = "Source interface (0 = Access, 1 = Core)";
               example = 0;
             };
           };
@@ -153,7 +159,7 @@ in {
         default = [
           {address = "127.0.0.7";}
         ];
-        description =  ''
+        description = ''
           GTP-U server configuration.
         '';
       };
@@ -164,25 +170,25 @@ in {
         options = {
           subnet = lib.mkOption {
             type = lib.types.str;
-            description =  "IP subnet for UE sessions (CIDR notation)";
+            description = "IP subnet for UE sessions (CIDR notation)";
             example = "10.45.0.0/16";
           };
           gateway = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            description =  "Gateway IP address";
+            description = "Gateway IP address";
             example = "10.45.0.1";
           };
           dnn = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            description =  "Data Network Name (DNN/APN)";
+            description = "Data Network Name (DNN/APN)";
             example = "internet";
           };
           dev = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
             default = null;
-            description =  "Network device/interface name";
+            description = "Network device/interface name";
             example = "ogstun2";
           };
         };
@@ -197,7 +203,7 @@ in {
           gateway = "2001:db8:cafe::1";
         }
       ];
-      description =  ''
+      description = ''
         Session configuration for UE IP address allocation.
 
         Configure the corresponding network interfaces before use:
@@ -213,14 +219,14 @@ in {
         address = lib.mkOption {
           type = lib.types.str;
           default = "127.0.0.7";
-          description =  "Metrics server address";
+          description = "Metrics server address";
           example = "0.0.0.0";
         };
 
         port = lib.mkOption {
           type = lib.types.port;
           default = 9090;
-          description =  "Metrics server port";
+          description = "Metrics server port";
           example = 9091;
         };
       };
@@ -228,42 +234,34 @@ in {
   };
 
   config = {
-    upf.generated = lib.mkOption {
-      type = lib.types.package;
-      internal = true;
-      default = let
+    upf = {
+      generated = let
         # Helper to clean up null values from attrsets
         filterNulls = lib.filterAttrs (n: v: v != null);
-      in
-        pkgs.writeText "upf.yaml" (lib.generators.toYAML {} {
-          logger =
-            {
-              file = {
-                path = cfg.logger.file.path;
-              };
-            }
-            // lib.optionalAttrs (cfg.logger.level != null) {
-              level = cfg.logger.level;
+
+        yamlContent = {
+          logger = {
+            file = {
+              path = cfg.logger.file.path;
             };
+          } // lib.optionalAttrs (cfg.logger.level != null) {
+            level = cfg.logger.level;
+          };
 
           global = {
-            max =
-              {
-                ue = cfg.global.max.ue;
-              }
-              // lib.optionalAttrs (cfg.global.max.peer != null) {
-                peer = cfg.global.max.peer;
-              };
+            max = {
+              ue = cfg.global.max.ue;
+            } // lib.optionalAttrs (cfg.global.max.peer != null) {
+              peer = cfg.global.max.peer;
+            };
           };
 
           upf = {
-            pfcp =
-              {
-                server = map filterNulls cfg.pfcp.server;
-              }
-              // lib.optionalAttrs (cfg.pfcp.client.smf != null) {
-                client.smf = cfg.pfcp.client.smf;
-              };
+            pfcp = {
+              server = map filterNulls cfg.pfcp.server;
+            } // lib.optionalAttrs (cfg.pfcp.client.smf != null) {
+              client.smf = cfg.pfcp.client.smf;
+            };
 
             gtpu = {
               server = map filterNulls cfg.gtpu.server;
@@ -280,7 +278,9 @@ in {
               ];
             };
           };
-        });
+        };
+      in
+        yamlFormat.generate "upf.yaml" yamlContent;
     };
   };
 }
