@@ -12,7 +12,7 @@ git-repository-url = "https://github.com/YOUR-USERNAME/nixcore-config-docs"
 edit-url-template = "https://github.com/YOUR-USERNAME/nixcore-config-docs/edit/main/{path}"
 
 [output.html.fold]
-enable = true
+enable = false
 level = 0
 
 [output.html.search]

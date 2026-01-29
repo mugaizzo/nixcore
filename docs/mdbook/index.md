@@ -12,6 +12,10 @@ managed through Nix modules with full type safety and validation.
   - [SMF Options](./options/smf/index.md) - Session Management Function
   - [UPF Options](./options/upf/index.md) - User Plane Function
   - [UDR Options](./options/udr/index.md) - Unified Data Repository
+  - [UDM Options](./options/udm/index.md) - Unified Data Management
+  - [AUSF Options](./options/ausf/index.md) - Unified Data Management
+  - [BSF Options](./options/bsf/index.md) - Unified Data Management
+  - [HSS Options](./options/hss/index.md) - Unified Data Management
 - [Examples](./user-guide/examples.md) - Real-world configuration examples
 - [Search Options](./search/index.html) - Fast search across all components
 
@@ -41,8 +45,23 @@ Handles user plane packet processing and forwarding:
 
 ### UDR (Unified Data Repository)
 
-
 [📖 View UDR Options](./options/udr/index.md)
+
+### UDR (Unified Data Management)
+
+[📖 View UDM Options](./options/udm/index.md)
+
+### AUSF (Authentication Function)
+
+[📖 View AUSF Options](./options/AUSF/index.md)
+
+### BSF (Binding Support Function)
+
+[📖 View BSF Options](./options/bsf/index.md)
+
+### HSS (Home Subscriber Service)
+
+[📖 View HSS Options](./options/hss/index.md)
 
 ## Features
 

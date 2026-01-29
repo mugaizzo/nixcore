@@ -20,13 +20,13 @@ interactive documentation and search.
 
 ## Quick Start
 
-View the full documentation at: https://YOUR-USERNAME.github.io/open5gs-config-docs
+View the full documentation at: https://mugaizzo.github.io/open5gs-config-docs
 
-**Search all options**: https://YOUR-USERNAME.github.io/open5gs-config-docs/search/
+**Search all options**: https://mugaizzo.github.io/open5gs-config-docs/search/
 
 ```nix
 {
-  inputs.open5gs-config.url = "github:YOUR-USERNAME/open5gs-config-docs";
+  inputs.open5gs-config.url = "github:mugaizzo/open5gs-config-docs";
   
   outputs = { self, nixpkgs, open5gs-config }: {
     # Use in your configuration

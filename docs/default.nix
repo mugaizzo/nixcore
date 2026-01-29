@@ -4,6 +4,10 @@
   smfModule,
   upfModule,
   udrModule,
+  udmModule,
+  ausfModule,
+  bsfModule,
+  hssModule,
   mkNuschtosSearch,
   mkMultiSearch,
 }: let
@@ -37,7 +41,7 @@
             decl:
               if lib.hasPrefix rootPath (toString decl)
               then {
-                url = "https://github.com/YOUR-USERNAME/open5gs-config-docs/blob/main/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}";
+                url = "https://github.com/mugaizzo/open5gs-config-docs/blob/main/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}";
                 name = "<open5gs-config/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}>";
               }
               else decl
@@ -73,6 +77,22 @@
     module = udrModule;
     prefix = "udr";
   };
+  udmDocs = mkModuleDocs {
+    module = udmModule;
+    prefix = "udm";
+  };
+  ausfDocs = mkModuleDocs {
+    module = ausfModule;
+    prefix = "ausf";
+  };
+  bsfDocs = mkModuleDocs {
+    module = bsfModule;
+    prefix = "bsf";
+  };
+  hssDocs = mkModuleDocs {
+    module = hssModule;
+    prefix = "hss";
+  };
 in
   lib.fix (self: {
     # Individual module outputs
@@ -87,23 +107,43 @@ in
 
     # Multi-scope search
     search = mkMultiSearch {
-      title = "Open5GS Configuration Options Search";
-      baseHref = "/";
+      title = "NixCore Configuration Options Search";
+      baseHref = "/search/";
       scopes = [
         {
           name = "SMF Options";
           optionsJSON = smfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/YOUR-USERNAME/open5gs-config-docs/tree/main";
+          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
         }
         {
           name = "UPF Options";
           optionsJSON = upfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/YOUR-USERNAME/open5gs-config-docs/tree/main";
+          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
         }
         {
           name = "UDR Options";
           optionsJSON = udrDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/YOUR-USERNAME/open5gs-config-docs/tree/main";
+          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+        }
+        {
+          name = "UDM Options";
+          optionsJSON = udmDocs.options-json + "/share/doc/nixos/options.json";
+          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+        }
+        {
+          name = "AUSF Options";
+          optionsJSON = ausfDocs.options-json + "/share/doc/nixos/options.json";
+          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+        }
+        {
+          name = "BSF Options";
+          optionsJSON = bsfDocs.options-json + "/share/doc/nixos/options.json";
+          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+        }
+        {
+          name = "HSS Options";
+          optionsJSON = hssDocs.options-json + "/share/doc/nixos/options.json";
+          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
         }
       ];
     };
@@ -134,10 +174,18 @@ in
         mkdir -p ./options/smf
         mkdir -p ./options/upf
         mkdir -p ./options/udr
+        mkdir -p ./options/udm
+        mkdir -p ./options/ausf
+        mkdir -p ./options/bsf
+        mkdir -p ./options/hss
 
         cp ${smfDocs.options-md} ./options/smf/index.md
         cp ${upfDocs.options-md} ./options/upf/index.md
         cp ${udrDocs.options-md} ./options/udr/index.md
+        cp ${udmDocs.options-md} ./options/udm/index.md
+        cp ${ausfDocs.options-md} ./options/ausf/index.md
+        cp ${bsfDocs.options-md} ./options/bsf/index.md
+        cp ${hssDocs.options-md} ./options/hss/index.md
 
         # Create main options index
         cat > ./options/index.md << 'EOF'
@@ -150,6 +198,9 @@ in
         - [SMF (Session Management Function)](./smf/index.md) - Configure the SMF component
         - [UPF (User Plane Function)](./upf/index.md) - Configure the UPF component
         - [UDR (Unified Data Repository)](./udr/index.md) - Configure the UDR component
+        - [UDM (Unified Data Management)](./udm/index.md) - Configure the UDM component
+        - [AUSF (Unified Data Management)](./ausf/index.md) - Configure the AUSF component
+        - [HSS (Unified Data Management)](./hss/index.md) - Configure the hss component
 
         ## Quick Search
 
@@ -177,6 +228,10 @@ in
       echo "📝 SMF Options:  http://localhost:8000/options/smf/"
       echo "📝 UPF Options:  http://localhost:8000/options/upf/"
       echo "📝 UDR Options:  http://localhost:8000/options/udr/"
+      echo "📝 UDM Options:  http://localhost:8000/options/udm/"
+      echo "📝 AUSF Options:  http://localhost:8000/options/ausf/"
+      echo "📝 BSF Options:  http://localhost:8000/options/bsf/"
+      echo "📝 HSS Options:  http://localhost:8000/options/hss/"
       echo ""
       ${pkgs.python3}/bin/python -m http.server --directory ${self.docs} 8000
     '';

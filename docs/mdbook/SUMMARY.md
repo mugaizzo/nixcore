@@ -13,7 +13,10 @@
   - [SMF Options](./options/smf/index.md)
   - [UPF Options](./options/upf/index.md)
   - [UDR Options](./options/udr/index.md)
-
+  - [UDM Options](./options/udm/index.md)
+  - [AUSF Options](./options/ausf/index.md)
+  - [BSF Options](./options/bsf/index.md)
+  - [HSS Options](./options/hss/index.md)
 
 #
 
