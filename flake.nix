@@ -90,12 +90,42 @@
 
         # Export configuration builders
         lib = {
-          mkSMFConfig = import ./modules/smf-config.nix;
-          mkUPFConfig = import ./modules/upf-config.nix;
-          mkUDRConfig = import ./modules/udr-config.nix;
-          mkAUSFConfig = import ./modules/ausf-config.nix;
-          mkBSFConfig = import ./modules/bsf-config.nix;
-          mkHSSConfig = import ./modules/hss-config.nix;
+          mkSMFConfig = options:
+            import ./modules/smf-config.nix {
+              inherit pkgs;
+              lib = pkgs.lib;
+              config = options;
+            };
+          mkUPFConfig = options:
+            import ./modules/upf-config.nix {
+              inherit pkgs;
+              lib = pkgs.lib;
+              config = options;
+            };
+          mkUDRConfig = options:
+            import ./modules/udr-config.nix {
+              inherit pkgs;
+              lib = pkgs.lib;
+              config = options;
+            };
+          mkAUSFConfig = options:
+            import ./modules/ausf-config.nix {
+              inherit pkgs;
+              lib = pkgs.lib;
+              config = options;
+            };
+          mkBSFConfig = options:
+            import ./modules/bsf-config.nix {
+              inherit pkgs;
+              lib = pkgs.lib;
+              config = options;
+            };
+          mkHSSConfig = options:
+            import ./modules/hss-config.nix {
+              inherit pkgs;
+              lib = pkgs.lib;
+              config = options;
+            };
         };
       }
     );
