@@ -8,7 +8,7 @@ Add this flake to your Nix configuration:
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    smf-config.url = "github:YOUR-USERNAME/smf-config-docs";
+    smf-config.url = "git+https://gitlab.flux.utah.edu/mugahed/nixcore_doc";
   };
 
   outputs = { self, nixpkgs, smf-config }: {
