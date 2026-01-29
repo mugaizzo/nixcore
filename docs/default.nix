@@ -221,7 +221,7 @@ in
 
     # Development server
     serve-docs = pkgs.writeShellScriptBin "serve-docs" ''
-      echo "🚀 Starting Open5GS documentation server"
+      echo "🚀 Starting NixCore documentation server"
       echo ""
       echo "📚 Main docs:    http://localhost:8000"
       echo "🔍 Search:       http://localhost:8000/search/"
