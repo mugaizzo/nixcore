@@ -1,0 +1,140 @@
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}: let
+  cfg = config.open5gs;
+in {
+  imports = [
+    # 4G modules
+    ./4g/mme-config.nix
+    ./4g/hss-config.nix
+    ./4g/sgwc-config.nix
+    ./4g/sgwu-config.nix
+    
+    # 5G modules
+    ./5g/amf-config.nix
+    ./5g/smf-config.nix
+    ./5g/upf-config.nix
+    ./5g/pcf-config.nix
+    ./5g/udr-config.nix
+    ./5g/udm-config.nix
+    ./5g/nrf-config.nix
+    ./5g/nssf-config.nix
+    ./5g/ausf-config.nix
+    ./5g/sepp1-config.nix
+    ./5g/sepp2-config.nix
+    
+    # Common modules
+    ./common/bsf-config.nix
+    ./common/scp-config.nix
+  ];
+
+  options.open5gs = {
+    "4g" = {
+      enable = lib.mkEnableOption "Open5GS 4G/EPC network functions";
+      
+      mme = {
+        enable = lib.mkEnableOption "MME (Mobility Management Entity)";
+      };
+      
+      hss = {
+        enable = lib.mkEnableOption "HSS (Home Subscriber Server)";
+      };
+      
+      sgwc = {
+        enable = lib.mkEnableOption "SGW-C (Serving Gateway Control Plane)";
+      };
+      
+      sgwu = {
+        enable = lib.mkEnableOption "SGW-U (Serving Gateway User Plane)";
+      };
+    };
+
+    "5g" = {
+      enable = lib.mkEnableOption "Open5GS 5G Core network functions";
+      
+      amf = {
+        enable = lib.mkEnableOption "AMF (Access and Mobility Management Function)";
+      };
+      
+      smf = {
+        enable = lib.mkEnableOption "SMF (Session Management Function)";
+      };
+      
+      upf = {
+        enable = lib.mkEnableOption "UPF (User Plane Function)";
+      };
+      
+      pcf = {
+        enable = lib.mkEnableOption "PCF (Policy Control Function)";
+      };
+      
+      udr = {
+        enable = lib.mkEnableOption "UDR (Unified Data Repository)";
+      };
+      
+      udm = {
+        enable = lib.mkEnableOption "UDM (Unified Data Management)";
+      };
+      
+      nrf = {
+        enable = lib.mkEnableOption "NRF (Network Repository Function)";
+      };
+      
+      nssf = {
+        enable = lib.mkEnableOption "NSSF (Network Slice Selection Function)";
+      };
+      
+      ausf = {
+        enable = lib.mkEnableOption "AUSF (Authentication Server Function)";
+      };
+      
+      sepp1 = {
+        enable = lib.mkEnableOption "SEPP1 (Security Edge Protection Proxy 1)";
+      };
+      
+      sepp2 = {
+        enable = lib.mkEnableOption "SEPP2 (Security Edge Protection Proxy 2)";
+      };
+    };
+
+    common = {
+      bsf = {
+        enable = lib.mkEnableOption "BSF (Binding Support Function)";
+      };
+      
+      scp = {
+        enable = lib.mkEnableOption "SCP (Service Communication Proxy)";
+      };
+    };
+  };
+
+  config = lib.mkMerge [
+    # Auto-enable individual NFs when 4G is enabled
+    (lib.mkIf cfg."4g".enable {
+      open5gs."4g" = {
+        mme.enable = lib.mkDefault true;
+        hss.enable = lib.mkDefault true;
+        sgwc.enable = lib.mkDefault true;
+        sgwu.enable = lib.mkDefault true;
+      };
+    })
+
+    # Auto-enable individual NFs when 5G is enabled
+    (lib.mkIf cfg."5g".enable {
+      open5gs."5g" = {
+        amf.enable = lib.mkDefault true;
+        smf.enable = lib.mkDefault true;
+        upf.enable = lib.mkDefault true;
+        pcf.enable = lib.mkDefault true;
+        udr.enable = lib.mkDefault true;
+        udm.enable = lib.mkDefault true;
+        nrf.enable = lib.mkDefault true;
+        nssf.enable = lib.mkDefault true;
+        ausf.enable = lib.mkDefault true;
+      };
+    })
+  ];
+}

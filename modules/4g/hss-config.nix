@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.hss;
+  open5gsCfg = config.open5gs;
   yamlFormat = pkgs.formats.yaml {};
 in {
   options.hss = {
@@ -124,7 +125,7 @@ in {
     };
   };
 
-  config = {
+  config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".hss.enable) {
     hss = {
       generated = let
         yamlContent = {

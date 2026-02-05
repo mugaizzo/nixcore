@@ -12,6 +12,11 @@
     
     sbi.server.address = "smf.5gc.mnc001.mcc001.3gppnetwork.org";
     sbi.client.scp.uri = "http://scp.5gc.mnc001.mcc001.3gppnetwork.org:7777";
+    sbi.client.sepp1.uri = "http://sepp1.5gc.mnc001.mcc001.3gppnetwork.org:7777";
+    sbi.client.sepp2.uri = "http://sepp2.5gc.mnc001.mcc001.3gppnetwork.org:7777";
+    sbi.client.mme.uri = "http://mme.5gc.mnc001.mcc001.3gppnetwork.org:7777";
+    sbi.client.sgwc.uri = "http://sgwc.5gc.mnc001.mcc001.3gppnetwork.org:7777";
+    sbi.client.sgwu.uri = "http://sgwu.5gc.mnc001.mcc001.3gppnetwork.org:7777";
     
     pfcp.server.address = "192.168.100.4";
     pfcp.client.upf.address = "192.168.100.7";

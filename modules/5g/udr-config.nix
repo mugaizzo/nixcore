@@ -4,29 +4,44 @@
   config,
   ...
 }: let
-  cfg = config.udm;
+  cfg = config.udr;
+  open5gsCfg = config.open5gs;
   yamlFormat = pkgs.formats.yaml {};
 in {
-  options.udm = {
+  options.udr = {
     generated = lib.mkOption {
       type = lib.types.path;
       description = "Path to generated config.yaml";
+    };
+    db_uri = lib.mkOption {
+      type = lib.types.str;
+      default = "mongodb://localhost/open5gs";
+      description = ''
+        MongoDB database URI for UDR.
+
+        Connection string for the MongoDB database where UDR stores subscriber data.
+      '';
+      example = "mongodb://mongo.example.com:27017/open5gs";
     };
 
     logger = {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "/var/log/open5gs/udm.log";
-          description = "Path to the UDM log file.";
-          example = "/var/log/open5gs/udm.log";
+          default = "@localstatedir@/log/open5gs/udr.log";
+          description = ''
+            Path to the UDR log file.
+          '';
+          example = "/var/log/open5gs/udr.log";
         };
       };
 
       level = lib.mkOption {
         type = lib.types.nullOr (lib.types.enum ["fatal" "error" "warn" "info" "debug" "trace"]);
         default = null;
-        description = "Log level for the UDM.";
+        description = ''
+          Log level: fatal, error, warn, info (default), debug, or trace.
+        '';
         example = "info";
       };
     };
@@ -36,72 +51,21 @@ in {
         ue = lib.mkOption {
           type = lib.types.ints.positive;
           default = 1024;
-          description = "Maximum number of User Equipment (UE) connections.";
+          description = ''
+            Maximum number of UE connections. Can be increased depending on memory size.
+          '';
           example = 2048;
         };
 
         peer = lib.mkOption {
           type = lib.types.nullOr lib.types.ints.positive;
           default = null;
-          description = "Maximum number of peer connections.";
+          description = ''
+            Maximum number of peer connections.
+          '';
           example = 64;
         };
       };
-    };
-
-    hnet = lib.mkOption {
-      type = lib.types.listOf (lib.types.submodule {
-        options = {
-          id = lib.mkOption {
-            type = lib.types.ints.positive;
-            description = "Home network public key identifier (PKI) value.";
-            example = 1;
-          };
-          scheme = lib.mkOption {
-            type = lib.types.ints.positive;
-            description = "Protection scheme identifier.";
-            example = 1;
-          };
-          key = lib.mkOption {
-            type = lib.types.str;
-            description = "Path to the private key file.";
-            example = "open5gs-unstable/etc/open5gs/hnet/curve25519-1.key";
-          };
-        };
-      });
-      default = [
-        {
-          id = 1;
-          scheme = 1;
-          key = "open5gs-unstable/etc/open5gs/hnet/curve25519-1.key";
-        }
-        {
-          id = 2;
-          scheme = 2;
-          key = "open5gs-unstable/etc/open5gs/hnet/secp256r1-2.key";
-        }
-        {
-          id = 3;
-          scheme = 1;
-          key = "open5gs-unstable/etc/open5gs/hnet/curve25519-3.key";
-        }
-        {
-          id = 4;
-          scheme = 2;
-          key = "open5gs-unstable/etc/open5gs/hnet/secp256r1-4.key";
-        }
-        {
-          id = 5;
-          scheme = 1;
-          key = "open5gs-unstable/etc/open5gs/hnet/curve25519-5.key";
-        }
-        {
-          id = 6;
-          scheme = 2;
-          key = "open5gs-unstable/etc/open5gs/hnet/secp256r1-6.key";
-        }
-      ];
-      description = "Home Network Public Key configuration.";
     };
 
     sbi = {
@@ -112,7 +76,7 @@ in {
               type = lib.types.nullOr lib.types.str;
               default = null;
               description = "SBI server address";
-              example = "127.0.0.12";
+              example = "127.0.0.20";
             };
             port = lib.mkOption {
               type = lib.types.nullOr lib.types.port;
@@ -130,17 +94,19 @@ in {
               type = lib.types.nullOr lib.types.str;
               default = null;
               description = "Advertised address (can include port)";
-              example = "open5gs-udm.svc.local";
+              example = "open5gs-udr.svc.local";
             };
           };
         });
         default = [
           {
-            address = "127.0.0.12";
+            address = "127.0.0.20";
             port = 7777;
           }
         ];
-        description = "SBI server configuration.";
+        description = ''
+          SBI server configuration.
+        '';
       };
 
       client = {
@@ -150,12 +116,14 @@ in {
               uri = lib.mkOption {
                 type = lib.types.str;
                 description = "NRF URI for direct communication";
-                example = "http://127.0.0.10:7777";
               };
             };
           }));
           default = null;
-          description = "NRF (Network Repository Function) URIs for direct communication.";
+          description = ''
+            NRF (Network Repository Function) URIs for direct communication.
+          '';
+          example = lib.literalExpression ''[{ uri = "http://127.0.0.10:7777"; }]'';
         };
 
         scp = lib.mkOption {
@@ -164,14 +132,15 @@ in {
               uri = lib.mkOption {
                 type = lib.types.str;
                 description = "SCP URI for indirect communication";
-                example = "http://127.0.0.200:7777";
               };
             };
           });
           default = [
             {uri = "http://127.0.0.200:7777";}
           ];
-          description = "SCP (Service Communication Proxy) URIs for indirect communication.";
+          description = ''
+            SCP (Service Communication Proxy) URIs for indirect communication.
+          '';
         };
 
         delegated = lib.mkOption {
@@ -215,7 +184,23 @@ in {
             };
           });
           default = null;
-          description = "Delegation configuration for NRF and SCP communication.";
+          description = ''
+            Delegation configuration for NRF and SCP communication.
+
+            - If not set: AUTO delegation (all communications delegated to SCP)
+            - Set explicitly to control which functions are delegated
+          '';
+          example = lib.literalExpression ''
+            {
+              nrf = {
+                nfm = "no";   # Directly communicate NRF management
+                disc = "yes"; # Delegate discovery to SCP
+              };
+              scp = {
+                next = "yes"; # Delegate next-hop to SCP
+              };
+            }
+          '';
         };
       };
     };
@@ -235,12 +220,12 @@ in {
                   private_key = lib.mkOption {
                     type = lib.types.str;
                     description = "Path to server private key";
-                    example = "open5gs-unstable/etc/open5gs/tls/udm.key";
+                    example = "@sysconfdir@/open5gs/tls/udr.key";
                   };
                   cert = lib.mkOption {
                     type = lib.types.str;
                     description = "Path to server certificate";
-                    example = "open5gs-unstable/etc/open5gs/tls/udm.crt";
+                    example = "@sysconfdir@/open5gs/tls/udr.crt";
                   };
                   verify_client = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
@@ -251,13 +236,13 @@ in {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "CA certificate for client verification";
-                    example = "open5gs-unstable/etc/open5gs/tls/ca.crt";
+                    example = "@sysconfdir@/open5gs/tls/ca.crt";
                   };
                   sslkeylogfile = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "SSL key log file for Wireshark debugging";
-                    example = "open5gs-unstable/var/log/open5gs/tls/udm-server-sslkeylog.log";
+                    example = "@localstatedir@/log/open5gs/tls/udr-server-sslkeylog.log";
                   };
                 };
               });
@@ -276,25 +261,25 @@ in {
                   cacert = lib.mkOption {
                     type = lib.types.str;
                     description = "Path to CA certificate";
-                    example = "open5gs-unstable/etc/open5gs/tls/ca.crt";
+                    example = "@sysconfdir@/open5gs/tls/ca.crt";
                   };
                   client_private_key = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "Path to client private key";
-                    example = "open5gs-unstable/etc/open5gs/tls/udm.key";
+                    example = "@sysconfdir@/open5gs/tls/udr.key";
                   };
                   client_cert = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "Path to client certificate";
-                    example = "open5gs-unstable/etc/open5gs/tls/udm.crt";
+                    example = "@sysconfdir@/open5gs/tls/udr.crt";
                   };
                   sslkeylogfile = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "SSL key log file for Wireshark debugging";
-                    example = "open5gs-unstable/var/log/open5gs/tls/udm-client-sslkeylog.log";
+                    example = "@localstatedir@/log/open5gs/tls/udr-client-sslkeylog.log";
                   };
                 };
               });
@@ -304,17 +289,25 @@ in {
           };
         });
         default = null;
-        description = "Default TLS configuration for both server and client.";
+        description = ''
+          Default TLS configuration for both server and client.
+
+          Enables HTTPS scheme with TLS encryption for secure communication.
+        '';
       };
     };
   };
 
-  config = {
-    udm = {
-      generated =
+  config = lib.mkIf (open5gsCfg."4g".enable && open5gsCfg."4g".udr.enable) {
+    udr = {
+      generated = 
         let
+          # Helper to clean up null values from attrsets
           filterNulls = lib.filterAttrs (n: v: v != null);
+
           yamlContent = filterNulls {
+            db_uri = cfg.db_uri;
+
             logger =
               {
                 file = {
@@ -335,8 +328,7 @@ in {
                 };
             };
 
-            udm = {
-              hnet = cfg.hnet;
+            udr = {
               sbi = {
                 server = map filterNulls cfg.sbi.server;
                 client =
@@ -379,7 +371,7 @@ in {
               else null;
           };
         in
-          yamlFormat.generate "udm.yaml" yamlContent;
+          yamlFormat.generate "udr.yaml" yamlContent;
     };
   };
 }

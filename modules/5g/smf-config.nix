@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.smf;
+  open5gsCfg = config.open5gs;
   yamlFormat = pkgs.formats.yaml {};
 in {
   options.smf = {
@@ -318,7 +319,7 @@ in {
     };
   };
 
-  config = {
+  config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".smf.enable) {
     smf = {
       generated = let
         yamlContent = {

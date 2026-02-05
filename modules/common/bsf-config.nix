@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.bsf;
+  open5gsCfg = config.open5gs;
   yamlFormat = pkgs.formats.yaml {};
 in {
   options.bsf = {
@@ -234,7 +235,7 @@ in {
     };
   };
 
-  config = {
+  config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".bsf.enable) {
     bsf = {
       generated = let
         filterNulls = lib.filterAttrs (n: v: v != null);

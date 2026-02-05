@@ -16,4 +16,4 @@ enable = false
 level = 0
 
 [output.html.search]
-enable = false  # We use custom NuschtOS search instead
+enable = true  # We use custom NuschtOS search instead

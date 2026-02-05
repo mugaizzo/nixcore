@@ -12,6 +12,12 @@ interactive documentation and search.
 - ✅ **Validated**: Configuration validated at build time
 - 🌐 **Beautiful Docs**: Interactive documentation website
 
+- **Hierarchical organization**: Clear separation between 4G, 5G, and common NFs
+- **Flexible enablement**: Enable entire generations or individual NFs
+- **Smart defaults**: When enabling 4G/5G, all relevant NFs are enabled by default
+- **Granular control**: Can still disable specific NFs even when the generation is enabled
+- **Backward compatibility**: Existing configurations still work with individual NF configs
+
 ## Supported Components
 
 - **SMF** (Session Management Function) - Session management and UE IP allocation

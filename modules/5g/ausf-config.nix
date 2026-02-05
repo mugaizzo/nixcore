@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.ausf;
+  open5gsCfg = config.open5gs;
   yamlFormat = pkgs.formats.yaml {};
 in {
   options.ausf = {
@@ -287,7 +288,7 @@ in {
     };
   };
 
-  config = {
+  config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".ausf.enable) {
     ausf = {
       generated = let
         filterNulls = lib.filterAttrs (n: v: v != null);

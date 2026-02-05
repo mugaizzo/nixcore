@@ -35,11 +35,9 @@
     #   config = {};
     #   mnc = "456";
     # };
-    smfConfig =
-      buildYaml
-      (nixcore.lib.${system}.mkSMFConfig {
-        mnc = "456";
-      }).smf.generated;
+    smfConfig = buildYaml nixcore.lib.${system}.mkSMFConfig {
+      mnc = "456";
+    };
   in {
     packages.${system}.open5gs-configs = pkgs.runCommand "open5gs-configs" {} ''
       mkdir -p $out

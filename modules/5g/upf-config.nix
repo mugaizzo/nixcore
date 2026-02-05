@@ -5,6 +5,7 @@
   ...
 }: let
   cfg = config.upf;
+  open5gsCfg = config.open5gs;
   yamlFormat = pkgs.formats.yaml {};
 in {
   options.upf = {
@@ -233,7 +234,7 @@ in {
     };
   };
 
-  config = {
+  config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".upf.enable) {
     upf = {
       generated = let
         # Helper to clean up null values from attrsets
