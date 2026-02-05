@@ -641,7 +641,7 @@ in {
     };
   };
 
-  config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".mme.enable) {
+  config = lib.mkIf (open5gsCfg."4g".enable && open5gsCfg."4g".mme.enable) {
     mme = {
       generated = let
         # Helper to clean up null values from attrsets

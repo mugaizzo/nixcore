@@ -125,7 +125,7 @@ in {
     };
   };
 
-  config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".hss.enable) {
+  config = lib.mkIf (open5gsCfg."4g".enable && open5gsCfg."4g".hss.enable) {
     hss = {
       generated = let
         yamlContent = {

@@ -189,7 +189,7 @@ in {
     };
   };
 
-  config = lib.mkIf (open5gsCfg."4g".enable && open5gsCfg."4g".nssf.enable) {
+  config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".nssf.enable) {
     nssf = {
       generated = let
         filterNulls = lib.filterAttrs (n: v: v != null);

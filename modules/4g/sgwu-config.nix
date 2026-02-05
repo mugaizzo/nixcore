@@ -168,7 +168,7 @@ in {
     };
   };
 
-  config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".sgwu.enable) {
+  config = lib.mkIf (open5gsCfg."4g".enable && open5gsCfg."4g".sgwu.enable) {
     sgwu = {
       generated = let
         # Helper to clean up null values from attrsets

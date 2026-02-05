@@ -24,8 +24,11 @@
         buildYaml = module:
           (pkgs.lib.evalModules {
             modules = [
+              ./modules/open5gs.nix
               module
               {_module.args.pkgs = pkgs;}
+              { open5gs."4g".enable = true;}
+              { open5gs."5g".enable = true;}
             ];
           }).config;
 
@@ -37,14 +40,14 @@
           udrModule = ./modules/5g/udr-config.nix;
           udmModule = ./modules/5g/udm-config.nix;
           ausfModule = ./modules/5g/ausf-config.nix;
-          bsfModule = ./modules/common/bsf-config.nix;
+          bsfModule = ./modules/5g/bsf-config.nix;
           hssModule = ./modules/4g/hss-config.nix;
           nrfModule = ./modules/5g/nrf-config.nix;
           amfModule = ./modules/5g/amf-config.nix;
           nssfModule = ./modules/5g/nssf-config.nix;
           pcfModule = ./modules/5g/pcf-config.nix;
           pcrfModule = ./modules/5g/pcrf-config.nix;
-          scpModule = ./modules/common/scp-config.nix;
+          scpModule = ./modules/5g/scp-config.nix;
           sepp1Module = ./modules/5g/sepp1-config.nix;
           sepp2Module = ./modules/5g/sepp2-config.nix;
           mmeModule = ./modules/4g/mme-config.nix;
@@ -86,14 +89,14 @@
           udr-yaml = (buildYaml ./modules/5g/udr-config.nix).udr.generated;
           udm-yaml = (buildYaml ./modules/5g/udm-config.nix).udm.generated;
           ausf-yaml = (buildYaml ./modules/5g/ausf-config.nix).ausf.generated;
-          bsf-yaml = (buildYaml ./modules/common/bsf-config.nix).bsf.generated;
+          bsf-yaml = (buildYaml ./modules/5g/bsf-config.nix).bsf.generated;
           hss-yaml = (buildYaml ./modules/4g/hss-config.nix).hss.generated;
           nrf-yaml = (buildYaml ./modules/5g/nrf-config.nix).nrf.generated;
           amf-yaml = (buildYaml ./modules/5g/amf-config.nix).amf.generated;
           nssf-yaml = (buildYaml ./modules/5g/nssf-config.nix).nssf.generated;
           pcf-yaml = (buildYaml ./modules/5g/pcf-config.nix).pcf.generated;
           pcrf-yaml = (buildYaml ./modules/5g/pcrf-config.nix).pcrf.generated;
-          scp-yaml = (buildYaml ./modules/common/scp-config.nix).scp.generated;
+          scp-yaml = (buildYaml ./modules/5g/scp-config.nix).scp.generated;
           sepp1-yaml = (buildYaml ./modules/5g/sepp1-config.nix).sepp1.generated;
           sepp2-yaml = (buildYaml ./modules/5g/sepp2-config.nix).sepp2.generated;
           mme-yaml = (buildYaml ./modules/4g/mme-config.nix).mme.generated;
@@ -108,14 +111,14 @@
             cp ${(buildYaml ./modules/5g/udr-config.nix).udr.generated} $out/udr.yaml
             cp ${(buildYaml ./modules/5g/udm-config.nix).udm.generated} $out/udm.yaml
             cp ${(buildYaml ./modules/5g/ausf-config.nix).ausf.generated} $out/ausf.yaml
-            cp ${(buildYaml ./modules/common/bsf-config.nix).bsf.generated} $out/bsf.yaml
+            cp ${(buildYaml ./modules/5g/bsf-config.nix).bsf.generated} $out/bsf.yaml
             cp ${(buildYaml ./modules/4g/hss-config.nix).hss.generated} $out/hss.yaml
             cp ${(buildYaml ./modules/5g/nrf-config.nix).nrf.generated} $out/nrf.yaml
             cp ${(buildYaml ./modules/5g/amf-config.nix).amf.generated} $out/amf.yaml
             cp ${(buildYaml ./modules/5g/nssf-config.nix).nssf.generated} $out/nssf.yaml
-            cp ${(buildYaml ./modules/5g/pcf-config.nix).pcf.generated} $out/pcf.
+            cp ${(buildYaml ./modules/5g/pcf-config.nix).pcf.generated} $out/pcf.yaml
             cp ${(buildYaml ./modules/5g/pcrf-config.nix).pcrf.generated} $out/pcrf.yaml
-            cp ${(buildYaml ./modules/common/scp-config.nix).scp.generated} $out/scp.yaml
+            cp ${(buildYaml ./modules/5g/scp-config.nix).scp.generated} $out/scp.yaml
             cp ${(buildYaml ./modules/5g/sepp1-config.nix).sepp1.generated} $out/sepp1.yaml
             cp ${(buildYaml ./modules/5g/sepp2-config.nix).sepp2.generated} $out/sepp2.yaml
             cp ${(buildYaml ./modules/4g/mme-config.nix).mme.generated} $out/mme.yaml
@@ -159,7 +162,7 @@
               config = options;
             };
           mkBSFConfig = options:
-            import ./modules/common/bsf-config.nix {
+            import ./modules/5g/bsf-config.nix {
               inherit pkgs;
               lib = pkgs.lib;
               config = options;
@@ -201,7 +204,7 @@
               config = options;
             };
           mkSCPConfig = options:
-            import ./modules/common/scp-config.nix {
+            import ./modules/5g/scp-config.nix {
               inherit pkgs;
               lib = pkgs.lib;
               config = options;

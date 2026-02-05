@@ -298,7 +298,7 @@ in {
     };
   };
 
-  config = lib.mkIf (open5gsCfg."4g".enable && open5gsCfg."4g".udr.enable) {
+  config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".udr.enable) {
     udr = {
       generated = 
         let

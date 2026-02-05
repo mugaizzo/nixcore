@@ -12,7 +12,7 @@ in {
     ./4g/hss-config.nix
     ./4g/sgwc-config.nix
     ./4g/sgwu-config.nix
-    
+
     # 5G modules
     ./5g/amf-config.nix
     ./5g/smf-config.nix
@@ -25,28 +25,27 @@ in {
     ./5g/ausf-config.nix
     ./5g/sepp1-config.nix
     ./5g/sepp2-config.nix
-    
-    # Common modules
-    ./common/bsf-config.nix
-    ./common/scp-config.nix
+    ./5g/bsf-config.nix
+    ./5g/scp-config.nix
+    ./5g/pcrf-config.nix
   ];
 
   options.open5gs = {
     "4g" = {
       enable = lib.mkEnableOption "Open5GS 4G/EPC network functions";
-      
+
       mme = {
         enable = lib.mkEnableOption "MME (Mobility Management Entity)";
       };
-      
+
       hss = {
         enable = lib.mkEnableOption "HSS (Home Subscriber Server)";
       };
-      
+
       sgwc = {
         enable = lib.mkEnableOption "SGW-C (Serving Gateway Control Plane)";
       };
-      
+
       sgwu = {
         enable = lib.mkEnableOption "SGW-U (Serving Gateway User Plane)";
       };
@@ -54,59 +53,60 @@ in {
 
     "5g" = {
       enable = lib.mkEnableOption "Open5GS 5G Core network functions";
-      
+
       amf = {
         enable = lib.mkEnableOption "AMF (Access and Mobility Management Function)";
       };
-      
+
       smf = {
         enable = lib.mkEnableOption "SMF (Session Management Function)";
       };
-      
+
       upf = {
         enable = lib.mkEnableOption "UPF (User Plane Function)";
       };
-      
+
       pcf = {
         enable = lib.mkEnableOption "PCF (Policy Control Function)";
       };
-      
+
       udr = {
         enable = lib.mkEnableOption "UDR (Unified Data Repository)";
       };
-      
+
       udm = {
         enable = lib.mkEnableOption "UDM (Unified Data Management)";
       };
-      
+
       nrf = {
         enable = lib.mkEnableOption "NRF (Network Repository Function)";
       };
-      
+
       nssf = {
         enable = lib.mkEnableOption "NSSF (Network Slice Selection Function)";
       };
-      
+
       ausf = {
         enable = lib.mkEnableOption "AUSF (Authentication Server Function)";
       };
-      
+
       sepp1 = {
         enable = lib.mkEnableOption "SEPP1 (Security Edge Protection Proxy 1)";
       };
-      
+
       sepp2 = {
         enable = lib.mkEnableOption "SEPP2 (Security Edge Protection Proxy 2)";
       };
-    };
-
-    common = {
       bsf = {
         enable = lib.mkEnableOption "BSF (Binding Support Function)";
       };
-      
+
       scp = {
         enable = lib.mkEnableOption "SCP (Service Communication Proxy)";
+      };
+
+      pcrf = {
+        enable = lib.mkEnableOption "PCRF (Policy and Charging Rule Function)";
       };
     };
   };
@@ -134,6 +134,11 @@ in {
         nrf.enable = lib.mkDefault true;
         nssf.enable = lib.mkDefault true;
         ausf.enable = lib.mkDefault true;
+        bsf.enable = lib.mkDefault true;
+        scp.enable = lib.mkDefault true;
+        pcrf.enable = lib.mkDefault true;
+        sepp1.enable = lib.mkDefault true;
+        sepp2.enable = lib.mkDefault true;
       };
     })
   ];
