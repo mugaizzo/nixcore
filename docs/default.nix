@@ -52,7 +52,7 @@
             decl:
               if lib.hasPrefix rootPath (toString decl)
               then {
-                url = "https://mugahed.pages.flux.utah.edu/nixcore_doc/blob/main/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}";
+                url = "https://gitlab.flux.utah.edu/mugahed/nixcore_doc/-/blob/main/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}";
                 name = "<open5gs-config/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}>";
               }
               else decl
