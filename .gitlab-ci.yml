@@ -1,0 +1,30 @@
+image: nixos/nix:latest
+
+variables:
+  NIX_CONFIG: "experimental-features = nix-command flakes"
+
+stages:
+  - build
+  - deploy
+
+build-docs:
+  stage: build
+  script:
+    - nix build .#docs --out-link result
+  artifacts:
+    paths:
+      - result/
+    expire_in: 1 hour
+
+pages:
+  stage: deploy
+  dependencies:
+    - build-docs
+  script:
+    - mkdir -p public
+    - cp -rL result/* public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
