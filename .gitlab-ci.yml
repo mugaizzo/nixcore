@@ -4,23 +4,12 @@ variables:
   NIX_CONFIG: "experimental-features = nix-command flakes"
 
 stages:
-  - build
   - deploy
-
-build-docs:
-  stage: build
-  script:
-    - nix build .#docs --out-link result
-  artifacts:
-    paths:
-      - result/
-    expire_in: 1 hour
 
 pages:
   stage: deploy
-  dependencies:
-    - build-docs
   script:
+    - nix build .#docs
     - mkdir -p public
     - cp -rL result/* public/
   artifacts:
