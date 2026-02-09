@@ -52,7 +52,7 @@
             decl:
               if lib.hasPrefix rootPath (toString decl)
               then {
-                url = "https://github.com/mugaizzo/open5gs-config-docs/blob/main/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}";
+                url = "https://mugahed.pages.flux.utah.edu/nixcore_doc/blob/main/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}";
                 name = "<open5gs-config/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}>";
               }
               else decl
@@ -150,15 +150,6 @@
   };
 in
   lib.fix (self: {
-    # Individual module outputs
-    smf-options-json = smfDocs.options-json;
-    smf-options-md = smfDocs.options-md;
-
-    upf-options-json = upfDocs.options-json;
-    upf-options-md = upfDocs.options-md;
-
-    udr-options-json = udrDocs.options-json;
-    udr-options-md = udrDocs.options-md;
 
     # Multi-scope search
     search = mkMultiSearch {
@@ -168,92 +159,92 @@ in
         {
           name = "SMF Options";
           optionsJSON = smfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "UPF Options";
           optionsJSON = upfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "UDR Options";
           optionsJSON = udrDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "UDM Options";
           optionsJSON = udmDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "AUSF Options";
           optionsJSON = ausfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "BSF Options";
           optionsJSON = bsfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "HSS Options";
           optionsJSON = hssDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "NRF Options";
           optionsJSON = nrfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "AMF Options";
           optionsJSON = amfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "NSSF Options";
           optionsJSON = nssfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "PCF Options";
           optionsJSON = pcfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "PCRF Options";
           optionsJSON = pcrfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "SCP Options";
           optionsJSON = scpDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "SEPP1 Options";
           optionsJSON = sepp1Docs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "SEPP2 Options";
           optionsJSON = sepp2Docs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "MME Options";
           optionsJSON = mmeDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "SGWC Options";
           optionsJSON = sgwcDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
         {
           name = "SGWU Options";
           optionsJSON = sgwuDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://github.com/mugaizzo/open5gs-config-docs/tree/main";
+          urlPrefix = "https://mugahed.pages.flux.utah.edu/nixcore_doc/tree/main";
         }
       ];
     };
