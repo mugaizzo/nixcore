@@ -9,7 +9,7 @@
   # SMF Configuration
   smf = {
     global.max.ue = 2048;
-    
+
     sbi.server.address = "smf.5gc.mnc001.mcc001.3gppnetwork.org";
     sbi.client.scp.uri = "http://scp.5gc.mnc001.mcc001.3gppnetwork.org:7777";
     sbi.client.sepp1.uri = "http://sepp1.5gc.mnc001.mcc001.3gppnetwork.org:7777";
@@ -17,35 +17,33 @@
     sbi.client.mme.uri = "http://mme.5gc.mnc001.mcc001.3gppnetwork.org:7777";
     sbi.client.sgwc.uri = "http://sgwc.5gc.mnc001.mcc001.3gppnetwork.org:7777";
     sbi.client.sgwu.uri = "http://sgwu.5gc.mnc001.mcc001.3gppnetwork.org:7777";
-    
+
     pfcp.server.address = "192.168.100.4";
     pfcp.client.upf.address = "192.168.100.7";
-    
+
     session = [
       {
         subnet = "10.60.0.0/16";
         gateway = "10.60.0.1";
       }
     ];
-    
+
     dns = [ "192.168.100.53" ];
   };
-  
+
   # UPF Configuration
   upf = {
     global.max.ue = 2048;
-    
     pfcp.server = [
       { address = "192.168.100.7"; }
     ];
-    
     gtpu.server = [
       {
         address = "192.168.100.7";
         advertise = "upf1.5gc.mnc001.mcc001.3gppnetwork.org";
       }
     ];
-    
+
     session = [
       {
         subnet = "10.60.0.0/16";
@@ -78,7 +76,7 @@
         dnn = "internet";
         dev = "ogstun2";
       }
-      
+
       # IMS traffic
       {
         subnet = "10.46.0.0/16";
@@ -93,7 +91,7 @@
         dev = "ogstun3";
       }
     ];
-    
+
     gtpu.server = [
       {
         address = [ "192.168.100.7" "::1" ];
@@ -111,7 +109,10 @@
       }
     ];
   };
-  
+
+
+  core = "open5gs"; # possible "open5gs", "oai", "free5gs"
+  deployment = "binary"; # possible "binary", "containers", "containers", "k8s", "charts" 
   smf = {
     session = [
       {
@@ -140,7 +141,7 @@
         advertise = "open5gs-upf.default.svc.cluster.local";
       }
     ];
-    
+
     gtpu.server = [
       {
         dev = "eth0";
@@ -148,7 +149,7 @@
       }
     ];
   };
-  
+
   smf = {
     sbi.server.address = "smf.5gc.example.com";
     pfcp.client.upf.address = "open5gs-upf.default.svc.cluster.local";
@@ -165,15 +166,15 @@
   smf = {
     global.max.ue = 10;
     logger.level = "debug";
-    
+
     # Use localhost (defaults)
     # No need to override addresses
   };
-  
+
   upf = {
     global.max.ue = 10;
     logger.level = "debug";
-    
+
     # Simple session config
     session = [
       {
@@ -229,30 +230,30 @@ in
     description = "Open5GS SMF";
     after = [ "network.target" ];
     wantedBy = [ "multi-user.target" ];
-    
+
     serviceConfig = {
       ExecStart = "${pkgs.open5gs}/bin/open5gs-smfd -c ${smfConfig}";
       Restart = "always";
     };
   };
-  
+
   # UPF Service
   systemd.services.open5gs-upf = {
     description = "Open5GS UPF";
     after = [ "network.target" ];
     wantedBy = [ "multi-user.target" ];
-    
+
     serviceConfig = {
       ExecStart = "${pkgs.open5gs}/bin/open5gs-upfd -c ${upfConfig}";
       Restart = "always";
     };
   };
-  
+
   # Create log directory
   systemd.tmpfiles.rules = [
     "d /var/log/open5gs 0755 root root -"
   ];
-  
+
   # Configure network interfaces
   networking.interfaces = {
     ogstun = {
@@ -265,3 +266,4 @@ in
   };
 }
 ```
+````

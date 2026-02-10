@@ -9,9 +9,11 @@ stages:
 pages:
   stage: deploy
   script:
-    - nix build .#docs
+    - nix build .#docs -L
     - mkdir -p public
     - cp -rL result/* public/
+    - ls -laR result/
+    - tree result/
   artifacts:
     paths:
       - public
