@@ -13,7 +13,6 @@ pages:
     - mkdir -p public
     - cp -rL result/* public/
     - ls -laR result/
-    - tree result/
   artifacts:
     paths:
       - public
