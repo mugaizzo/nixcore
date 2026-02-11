@@ -154,7 +154,7 @@ in
     # Multi-scope search
     search = mkMultiSearch {
       title = "NixCore Configuration Options Search";
-      baseHref = "/nixcore_doc/search/";
+      baseHref = "/nixcore/search/";
       scopes = [
         {
           name = "SMF Options";
