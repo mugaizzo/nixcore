@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "diameter": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1617236587,
+        "narHash": "sha256-rk46P8HsWUUgpUSc6dHAOQgdUNbi9E/wSNUqwlZNBoY=",
+        "owner": "open5gs",
+        "repo": "freeDiameter",
+        "rev": "089e7cfa4c7947563ded23c2a6e6661aa5ac6fc7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "open5gs",
+        "ref": "open5gs",
+        "repo": "freeDiameter",
+        "type": "github"
+      }
+    },
     "flake-utils": {
       "inputs": {
         "systems": "systems"
@@ -21,6 +38,24 @@
     "flake-utils_2": {
       "inputs": {
         "systems": "systems_2"
+      },
+      "locked": {
+        "lastModified": 1731533236,
+        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "numtide",
+        "repo": "flake-utils",
+        "type": "github"
+      }
+    },
+    "flake-utils_3": {
+      "inputs": {
+        "systems": "systems_3"
       },
       "locked": {
         "lastModified": 1731533236,
@@ -62,6 +97,22 @@
         "type": "github"
       }
     },
+    "libtinsSrc": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1711896402,
+        "narHash": "sha256-Mn4zjPnwLd0ecCzQP+HhuFuniiXWsZU8S+zy+ffUP28=",
+        "owner": "open5gs",
+        "repo": "libtins",
+        "rev": "fe221866238282057478b3c15e985dd12c8f49ef",
+        "type": "github"
+      },
+      "original": {
+        "owner": "open5gs",
+        "repo": "libtins",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1769170682,
@@ -73,6 +124,22 @@
       },
       "original": {
         "owner": "nixos",
+        "ref": "nixos-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
+        "lastModified": 1767379071,
+        "narHash": "sha256-EgE0pxsrW9jp9YFMkHL9JMXxcqi/OoumPJYwf+Okucw=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "fb7944c166a3b630f177938e478f0378e64ce108",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
         "ref": "nixos-unstable",
         "repo": "nixpkgs",
         "type": "github"
@@ -100,11 +167,70 @@
         "type": "github"
       }
     },
+    "ogsPkg": {
+      "inputs": {
+        "diameter": "diameter",
+        "flake-utils": "flake-utils_3",
+        "libtinsSrc": "libtinsSrc",
+        "nixpkgs": "nixpkgs_2",
+        "open5gs-src": "open5gs-src",
+        "promc": "promc"
+      },
+      "locked": {
+        "dir": "open5gs",
+        "lastModified": 1769099356,
+        "narHash": "sha256-CPUaB/TLhD+imrIOFbez4Bx2zV7x9frLPwR3mQBc58M=",
+        "ref": "refs/heads/main",
+        "rev": "23bd664e6176a01900639b8a81af2f8936f04154",
+        "revCount": 6,
+        "type": "git",
+        "url": "https://gitlab.flux.utah.edu/nixcore/nixcore_pkgs.git"
+      },
+      "original": {
+        "dir": "open5gs",
+        "type": "git",
+        "url": "https://gitlab.flux.utah.edu/nixcore/nixcore_pkgs.git"
+      }
+    },
+    "open5gs-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1767405097,
+        "narHash": "sha256-smkuiGv7WZHidJlonq7nZ8TriAXXRJldKAQy9G89l5o=",
+        "owner": "open5gs",
+        "repo": "open5gs",
+        "rev": "86754401587b540a633c7b91382a1ecaf53457c3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "open5gs",
+        "repo": "open5gs",
+        "type": "github"
+      }
+    },
+    "promc": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1669063595,
+        "narHash": "sha256-COZV4UeB7YRfpLwloIfc/WdlTP9huwVfXrJWH4jmvB8=",
+        "owner": "open5gs",
+        "repo": "prometheus-client-c",
+        "rev": "a58ba25bf87a9b1b7c6be4e6f4c62047d620f402",
+        "type": "github"
+      },
+      "original": {
+        "owner": "open5gs",
+        "ref": "open5gs",
+        "repo": "prometheus-client-c",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "flake-utils": "flake-utils",
         "nixpkgs": "nixpkgs",
-        "nuschtosSearch": "nuschtosSearch"
+        "nuschtosSearch": "nuschtosSearch",
+        "ogsPkg": "ogsPkg"
       }
     },
     "systems": {
@@ -123,6 +249,21 @@
       }
     },
     "systems_2": {
+      "locked": {
+        "lastModified": 1681028828,
+        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
+        "owner": "nix-systems",
+        "repo": "default",
+        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-systems",
+        "repo": "default",
+        "type": "github"
+      }
+    },
+    "systems_3": {
       "locked": {
         "lastModified": 1681028828,
         "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",

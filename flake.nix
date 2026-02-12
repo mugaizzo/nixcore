@@ -8,6 +8,7 @@
       url = "github:NuschtOS/search";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    ogsPkg.url = "git+https://gitlab.flux.utah.edu/nixcore/nixcore_pkgs.git?dir=open5gs";
   };
 
   outputs = {
@@ -15,6 +16,7 @@
     nixpkgs,
     flake-utils,
     nuschtosSearch,
+    ogsPkg,
   }:
     flake-utils.lib.eachDefaultSystem (
       system: let
@@ -27,8 +29,8 @@
               ./modules/open5gs.nix
               module
               {_module.args.pkgs = pkgs;}
-              { open5gs."4g".enable = true;}
-              { open5gs."5g".enable = true;}
+              {open5gs."4g".enable = true;}
+              {open5gs."5g".enable = true;}
             ];
           }).config;
 
@@ -57,31 +59,43 @@
           mkMultiSearch = nuschtosSearch.packages.${system}.mkMultiSearch;
         };
       in {
-        packages = {
+        packages = let
+          
+          # Generate all YAML configs in one package
+          allYaml = pkgs.runCommand "open5gs-configs" {} ''
+            mkdir -p $out
+            cp ${(buildYaml ./modules/5g/smf-config.nix).smf.generated} $out/smf.yaml
+            cp ${(buildYaml ./modules/5g/upf-config.nix).upf.generated} $out/upf.yaml
+            cp ${(buildYaml ./modules/5g/udr-config.nix).udr.generated} $out/udr.yaml
+            cp ${(buildYaml ./modules/5g/udm-config.nix).udm.generated} $out/udm.yaml
+            cp ${(buildYaml ./modules/5g/ausf-config.nix).ausf.generated} $out/ausf.yaml
+            cp ${(buildYaml ./modules/5g/bsf-config.nix).bsf.generated} $out/bsf.yaml
+            cp ${(buildYaml ./modules/4g/hss-config.nix).hss.generated} $out/hss.yaml
+            cp ${(buildYaml ./modules/5g/nrf-config.nix).nrf.generated} $out/nrf.yaml
+            cp ${(buildYaml ./modules/5g/amf-config.nix).amf.generated} $out/amf.yaml
+            cp ${(buildYaml ./modules/5g/nssf-config.nix).nssf.generated} $out/nssf.yaml
+            cp ${(buildYaml ./modules/5g/pcf-config.nix).pcf.generated} $out/pcf.yaml
+            cp ${(buildYaml ./modules/5g/pcrf-config.nix).pcrf.generated} $out/pcrf.yaml
+            cp ${(buildYaml ./modules/5g/scp-config.nix).scp.generated} $out/scp.yaml
+            cp ${(buildYaml ./modules/5g/sepp1-config.nix).sepp1.generated} $out/sepp1.yaml
+            cp ${(buildYaml ./modules/5g/sepp2-config.nix).sepp2.generated} $out/sepp2.yaml
+            cp ${(buildYaml ./modules/4g/mme-config.nix).mme.generated} $out/mme.yaml
+            cp ${(buildYaml ./modules/4g/sgwc-config.nix).sgwc.generated} $out/sgwc.yaml
+            cp ${(buildYaml ./modules/4g/sgwu-config.nix).sgwu.generated} $out/sgwu.yaml
+          '';
+        in {
           default = docs.docs;
           docs = docs.docs;
           serve = docs.serve-docs;
 
-          # Individual JSON outputs
-          smf-options-json = docs.smf-options-json;
-          upf-options-json = docs.upf-options-json;
-          udr-options-json = docs.udr-options-json;
-          udm-options-json = docs.udm-options-json;
-          ausf-options-json = docs.ausf-options-json;
-          bsf-options-json = docs.bsf-options-json;
-          hss-options-json = docs.hss-options-json;
-          nrf-options-json = docs.nrf-options-json;
-          amf-options-json = docs.amf-options-json;
-          nssf-options-json = docs.nssf-options-json;
-          pcf-options-json = docs.pcf-options-json;
-          pcrf-options-json = docs.pcrf-options-json;
-          scp-options-json = docs.scp-options-json;
-          sepp1-options-json = docs.sepp1-options-json;
-          sepp2-options-json = docs.sepp2-options-json;
-          mme-options-json = docs.mme-options-json;
-          sgwc-options-json = docs.sgwc-options-json;
-          sgwu-options-json = docs.sgwu-options-json;
-          search = docs.search;
+          # adding a post install
+          ogsPkg = ogsPkg.packages.${system}.default.overrideAttrs (old: {
+            postInstall = ''
+              ${old.postInstall or ""}
+              cp -r ${allYaml}/. $out/etc/open5gs/
+            '';
+          });
+
 
           # Generate YAML configs with defaults
           smf-yaml = (buildYaml ./modules/5g/smf-config.nix).smf.generated;
@@ -103,29 +117,10 @@
           sgwc-yaml = (buildYaml ./modules/4g/sgwc-config.nix).sgwc.generated;
           sgwu-yaml = (buildYaml ./modules/4g/sgwu-config.nix).sgwu.generated;
 
-          # Generate all YAML configs in one package
-          all-yaml = pkgs.runCommand "open5gs-configs" {} ''
-            mkdir -p $out
-            cp ${(buildYaml ./modules/5g/smf-config.nix).smf.generated} $out/smf.yaml
-            cp ${(buildYaml ./modules/5g/upf-config.nix).upf.generated} $out/upf.yaml
-            cp ${(buildYaml ./modules/5g/udr-config.nix).udr.generated} $out/udr.yaml
-            cp ${(buildYaml ./modules/5g/udm-config.nix).udm.generated} $out/udm.yaml
-            cp ${(buildYaml ./modules/5g/ausf-config.nix).ausf.generated} $out/ausf.yaml
-            cp ${(buildYaml ./modules/5g/bsf-config.nix).bsf.generated} $out/bsf.yaml
-            cp ${(buildYaml ./modules/4g/hss-config.nix).hss.generated} $out/hss.yaml
-            cp ${(buildYaml ./modules/5g/nrf-config.nix).nrf.generated} $out/nrf.yaml
-            cp ${(buildYaml ./modules/5g/amf-config.nix).amf.generated} $out/amf.yaml
-            cp ${(buildYaml ./modules/5g/nssf-config.nix).nssf.generated} $out/nssf.yaml
-            cp ${(buildYaml ./modules/5g/pcf-config.nix).pcf.generated} $out/pcf.yaml
-            cp ${(buildYaml ./modules/5g/pcrf-config.nix).pcrf.generated} $out/pcrf.yaml
-            cp ${(buildYaml ./modules/5g/scp-config.nix).scp.generated} $out/scp.yaml
-            cp ${(buildYaml ./modules/5g/sepp1-config.nix).sepp1.generated} $out/sepp1.yaml
-            cp ${(buildYaml ./modules/5g/sepp2-config.nix).sepp2.generated} $out/sepp2.yaml
-            cp ${(buildYaml ./modules/4g/mme-config.nix).mme.generated} $out/mme.yaml
-            cp ${(buildYaml ./modules/4g/sgwc-config.nix).sgwc.generated} $out/sgwc.yaml
-            cp ${(buildYaml ./modules/4g/sgwu-config.nix).sgwu.generated} $out/sgwu.yaml
-          '';
+          # All yaml configs
+          all-yaml = allYaml;
         };
+
 
         # Development shell
         devShells.default = pkgs.mkShell {
@@ -135,111 +130,6 @@
           ];
         };
 
-        # Export configuration builders
-        lib = {
-          mkSMFConfig = options:
-            import ./modules/5g/smf-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkUPFConfig = options:
-            import ./modules/5g/upf-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkUDRConfig = options:
-            import ./modules/5g/udr-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkAUSFConfig = options:
-            import ./modules/5g/ausf-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkBSFConfig = options:
-            import ./modules/5g/bsf-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkHSSConfig = options:
-            import ./modules/4g/hss-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkNRFConfig = options:
-            import ./modules/5g/nrf-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkAMFConfig = options:
-            import ./modules/5g/amf-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkNSSFConfig = options:
-            import ./modules/5g/nssf-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkPCFConfig = options:
-            import ./modules/5g/pcf-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkPCRFConfig = options:
-            import ./modules/5g/pcrf-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkSCPConfig = options:
-            import ./modules/5g/scp-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkSEPP1Config = options:
-            import ./modules/5g/sepp1-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkSEPP2Config = options:
-            import ./modules/5g/sepp2-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkMMEConfig = options:
-            import ./modules/4g/mme-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkSGWCConfig = options:
-            import ./modules/4g/sgwc-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-          mkSGWUConfig = options:
-            import ./modules/4g/sgwu-config.nix {
-              inherit pkgs;
-              lib = pkgs.lib;
-              config = options;
-            };
-        };
       }
     );
 }

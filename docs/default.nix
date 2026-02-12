@@ -1,6 +1,5 @@
 {
   pkgs,
-  system,
   smfModule,
   upfModule,
   udrModule,
@@ -19,7 +18,6 @@
   mmeModule,
   sgwcModule,
   sgwuModule,
-  mkNuschtosSearch,
   mkMultiSearch,
 }: let
   inherit (pkgs) lib;
@@ -150,7 +148,6 @@
   };
 in
   lib.fix (self: {
-
     # Multi-scope search
     search = mkMultiSearch {
       title = "NixCore Configuration Options Search";
@@ -272,24 +269,11 @@ in
         cp -r $src/user-guide/* ./user-guide/ || true
 
         # Generate options documentation
-        mkdir -p ./options/5g/smf
-        mkdir -p ./options/5g/upf
-        mkdir -p ./options/5g/udr
-        mkdir -p ./options/5g/udm
-        mkdir -p ./options/5g/ausf
-        mkdir -p ./options/5g/bsf
-        mkdir -p ./options/4g/hss
-        mkdir -p ./options/5g/nrf
-        mkdir -p ./options/5g/amf
-        mkdir -p ./options/5g/nssf
-        mkdir -p ./options/5g/pcf
-        mkdir -p ./options/5g/pcrf
-        mkdir -p ./options/5g/scp
-        mkdir -p ./options/5g/sepp1
-        mkdir -p ./options/5g/sepp2
-        mkdir -p ./options/4g/mme
-        mkdir -p ./options/4g/sgwc
-        mkdir -p ./options/4g/sgwu
+        # Create all 5G functions
+        mkdir -p ./options/5g/{smf,upf,udr,udm,ausf,bsf,nrf,amf,nssf,pcf,pcrf,scp,sepp1,sepp2}
+
+        # Create all 4G functions
+        mkdir -p ./options/4g/{hss,mme,sgwc,sgwu}
 
         cp ${smfDocs.options-md} ./options/5g/smf/index.md
         cp ${upfDocs.options-md} ./options/5g/upf/index.md
