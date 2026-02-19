@@ -1,5 +1,7 @@
 {
   pkgs,
+  system,
+  mkNuschtosSearch,
   smfModule,
   upfModule,
   udrModule,
