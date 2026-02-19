@@ -18,7 +18,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "@localstatedir@/log/open5gs/ausf.log";
+          default = "/var/log/open5gs/ausf.log";
           description = ''
             Path to the AUSF log file.
           '';

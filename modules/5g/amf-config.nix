@@ -6,6 +6,19 @@
 }: let
   cfg = config.amf;
   open5gsCfg = config.open5gs;
+  commonDefaults = open5gsCfg.common;
+  defaultMcc =
+    if commonDefaults.plmn.mcc != null
+    then commonDefaults.plmn.mcc
+    else "999";
+  defaultMnc =
+    if commonDefaults.plmn.mnc != null
+    then commonDefaults.plmn.mnc
+    else "70";
+  defaultLogger =
+    if commonDefaults.logger.level != null
+    then commonDefaults.logger.level
+    else null;
   yamlFormat = pkgs.formats.yaml {};
   stripNixStore = path:
     if lib.hasPrefix "/nix/store/" path
@@ -22,7 +35,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "open5gs-unstable/var/log/open5gs/amf.log";
+          default = "/var/log/open5gs/amf.log";
           description = "Path to the AMF log file.";
           example = "/var/log/open5gs/amf.log";
         };
@@ -114,7 +127,11 @@ in {
               };
             };
           }));
-          default = null;
+          default = [
+            {
+              uri = "http://127.0.0.200:7777";
+            }
+          ];
           description = "SBI client SCP URIs.";
         };
         delegated = lib.mkOption {
@@ -218,12 +235,12 @@ in {
             type = lib.types.submodule {
               options = {
                 mcc = lib.mkOption {
-                  type = lib.types.str;
+                  type = lib.types.nullOr lib.types.str;
                   description = "Mobile Country Code";
                   example = "999";
                 };
                 mnc = lib.mkOption {
-                  type = lib.types.str;
+                  type = lib.types.nullOr lib.types.str;
                   description = "Mobile Network Code";
                   example = "70";
                 };
@@ -243,12 +260,6 @@ in {
                   type = lib.types.int;
                   description = "AMF set";
                   example = 1;
-                };
-                pointer = lib.mkOption {
-                  type = lib.types.nullOr lib.types.int;
-                  default = null;
-                  description = "AMF pointer";
-                  example = 4;
                 };
               };
             };
@@ -278,12 +289,12 @@ in {
             type = lib.types.submodule {
               options = {
                 mcc = lib.mkOption {
-                  type = lib.types.str;
+                  type = lib.types.nullOr lib.types.str;
                   description = "Mobile Country Code";
                   example = "999";
                 };
                 mnc = lib.mkOption {
-                  type = lib.types.str;
+                  type = lib.types.nullOr lib.types.str;
                   description = "Mobile Network Code";
                   example = "70";
                 };
@@ -310,6 +321,41 @@ in {
       description = "TAI configuration.";
     };
 
+    access_control = lib.mkOption {
+      type = lib.types.listOf (lib.types.submodule {
+        options = {
+          plmn_id = lib.mkOption {
+            type = lib.types.nullOr (lib.types.submodule {
+              options = {
+                mcc = lib.mkOption {
+                  type = lib.types.nullOr lib.types.str;
+                  default = null;
+                  description = "Mobile Country Code";
+                  example = "999";
+                };
+                mnc = lib.mkOption {
+                  type = lib.types.nullOr lib.types.str;
+                  default = null;
+                  description = "Mobile Network Code";
+                  example = "70";
+                };
+              };
+            });
+            default = null;
+            description = "PLMN ID entry";
+          };
+          default_reject_cause = lib.mkOption {
+            type = lib.types.nullOr lib.types.int;
+            default = null;
+            description = "Default Reject cause";
+            example = 13;
+          };
+        };
+      });
+      default = [];
+      description = "Access control configuration";
+    };
+
     plmn_support = lib.mkOption {
       type = lib.types.listOf (lib.types.submodule {
         options = {
@@ -317,12 +363,12 @@ in {
             type = lib.types.submodule {
               options = {
                 mcc = lib.mkOption {
-                  type = lib.types.str;
+                  type = lib.types.nullOr lib.types.str;
                   description = "Mobile Country Code";
                   example = "999";
                 };
                 mnc = lib.mkOption {
-                  type = lib.types.str;
+                  type = lib.types.nullOr lib.types.str;
                   description = "Mobile Network Code";
                   example = "70";
                 };
@@ -339,10 +385,10 @@ in {
                   example = 1;
                 };
                 sd = lib.mkOption {
-                  type = lib.types.nullOr lib.types.str;
+                  type = lib.types.nullOr lib.types.int;
                   default = null;
                   description = "Slice Differentiator";
-                  example = "010000";
+                  example = 010000;
                 };
               };
             });
@@ -432,57 +478,95 @@ in {
 
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".amf.enable) {
     amf = {
+      guami = lib.mkDefault [
+        {
+          plmn_id = {
+            mcc = defaultMcc;
+            mnc = defaultMnc;
+          };
+          amf_id = {
+            region = 2;
+            set = 1;
+          };
+        }
+      ];
+
+      tai = lib.mkDefault [
+        {
+          plmn_id = {
+            mcc = defaultMcc;
+            mnc = defaultMnc;
+          };
+          tac = 1;
+        }
+      ];
+
+      plmn_support = lib.mkDefault [
+        {
+          plmn_id = {
+            mcc = defaultMcc;
+            mnc = defaultMnc;
+          };
+          s_nssai = [{sst = 1;}];
+        }
+      ];
+
       generated = let
         filterNulls = lib.filterAttrs (n: v: v != null);
-        yamlContent = {
-          logger =
-            {
-              file = {
-                path = stripNixStore cfg.logger.file.path;
-              };
-            }
-            // lib.optionalAttrs (cfg.logger.level != null) {
-              level = cfg.logger.level;
-            };
+        filterNullsRecursive = val:
+          if lib.isAttrs val
+          then let
+            pruned = lib.filterAttrs (_: v: v != null) (lib.mapAttrs (_: filterNullsRecursive) val);
+          in
+            if pruned == {}
+            then null
+            else pruned
+          else if lib.isList val
+          then let
+            pruned = lib.filter (v: v != null) (map filterNullsRecursive val);
+          in
+            if pruned == []
+            then null
+            else pruned
+          else val;
+        yamlContent = filterNullsRecursive {
+          logger = {
+            file = {path = stripNixStore cfg.logger.file.path;};
+            level = defaultLogger;
+          };
 
           global = {
-            max =
-              {
-                ue = cfg.global.max.ue;
-              }
-              // lib.optionalAttrs (cfg.global.max.peer != null) {
-                peer = cfg.global.max.peer;
-              };
+            max = {
+              ue = cfg.global.max.ue;
+              peer = cfg.global.max.peer;
+            };
           };
 
           amf = {
-            sbi =
-              {
-                server = map filterNulls cfg.sbi.server;
-              }
-              // lib.optionalAttrs (cfg.sbi.client.nrf != null) {
-                client.nrf = cfg.sbi.client.nrf;
-              }
-              // lib.optionalAttrs (cfg.sbi.client.scp != null) {
-                client.scp = cfg.sbi.client.scp;
-              }
-              // lib.optionalAttrs (cfg.sbi.client.delegated != null) {
-                client.delegated = cfg.sbi.client.delegated;
+            sbi = {
+              server = cfg.sbi.server;
+              client = {
+                nrf = cfg.sbi.client.nrf;
+                scp = cfg.sbi.client.scp;
+                delegated = cfg.sbi.client.delegated;
               };
+            };
 
             ngap = {
-              server = map filterNulls cfg.ngap.server;
+              server = cfg.ngap.server;
             };
 
             metrics = {
-              server = map filterNulls cfg.metrics.server;
+              server = cfg.metrics.server;
             };
 
-            guami = map filterNulls cfg.guami;
+            guami = cfg.guami;
 
-            tai = map filterNulls cfg.tai;
+            tai = cfg.tai;
 
-            plmn_support = map filterNulls cfg.plmn_support;
+            plmn_support = cfg.plmn_support;
+
+            access_control = cfg.access_control;
 
             security = {
               integrity_order = cfg.security.integrity_order;
@@ -496,7 +580,7 @@ in {
 
             amf_name = cfg.amf_name;
 
-            time = filterNulls {
+            time = {
               t3502 = cfg.time.t3502;
               t3512 = cfg.time.t3512;
             };

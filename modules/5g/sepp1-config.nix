@@ -18,7 +18,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "open5gs-unstable/var/log/open5gs/sepp1.log";
+          default = "/var/log/open5gs/sepp1.log";
           description = ''
             Path to the SEPP1 log file.
           '';
@@ -85,14 +85,14 @@ in {
         server = {
           private_key = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
-            default = null;
+            default = "@sysconfdir@/open5gs/tls/sepp1.key";
             description = "Path to server private key file";
             example = "open5gs-unstable/etc/open5gs/tls/sepp1.key";
           };
 
           cert = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
-            default = null;
+            default = "@sysconfdir@/open5gs/tls/sepp1.crt";
             description = "Path to server certificate file";
             example = "open5gs-unstable/etc/open5gs/tls/sepp1.crt";
           };
@@ -122,7 +122,7 @@ in {
         client = {
           cacert = lib.mkOption {
             type = lib.types.nullOr lib.types.str;
-            default = null;
+            default = "@sysconfdir@/open5gs/tls/ca.crt";
             description = "Path to CA certificate file";
             example = "open5gs-unstable/etc/open5gs/tls/ca.crt";
           };
@@ -201,7 +201,9 @@ in {
               };
             };
           }));
-          default = null;
+          default = [
+            {uri = "http://127.0.0.200:7777";}
+          ];
           description = "SCP client configuration";
         };
       };
@@ -324,101 +326,121 @@ in {
           };
         });
         default = [
-          {sender = "sepp1.localdomain";}
+          {
+            sender = "sepp1.localdomain";
+            scheme = "https";
+            address = "127.0.1.251";
+            port = 7777;
+            n32f = {
+              scheme = "https";
+              address = "127.0.1.252";
+              port = 7777;
+            };
+          }
         ];
         description = "N32 server configuration";
       };
+    };
 
-      client = {
-        sepp = lib.mkOption {
-          type = lib.types.nullOr (lib.types.listOf (lib.types.submodule {
-            options = {
-              receiver = lib.mkOption {
-                type = lib.types.str;
-                description = "Receiver domain name";
-                example = "sepp2.localdomain";
-              };
-
-              uri = lib.mkOption {
-                type = lib.types.str;
-                description = "SEPP URI";
-                example = "https://sepp2.localdomain:7777";
-              };
-
-              resolve = lib.mkOption {
-                type = lib.types.nullOr lib.types.str;
-                default = null;
-                description = "IP address to resolve the URI to";
-                example = "127.0.2.251";
-              };
-
-              cacert = lib.mkOption {
-                type = lib.types.nullOr lib.types.str;
-                default = null;
-                description = "Path to CA certificate";
-                example = "open5gs-unstable/etc/open5gs/tls/ca.crt";
-              };
-
-              client_private_key = lib.mkOption {
-                type = lib.types.nullOr lib.types.str;
-                default = null;
-                description = "Path to client private key";
-                example = "open5gs-unstable/etc/open5gs/tls/sepp1.key";
-              };
-
-              client_cert = lib.mkOption {
-                type = lib.types.nullOr lib.types.str;
-                default = null;
-                description = "Path to client certificate";
-                example = "open5gs-unstable/etc/open5gs/tls/sepp1.crt";
-              };
-
-              n32f = lib.mkOption {
-                type = lib.types.nullOr (lib.types.submodule {
-                  options = {
-                    uri = lib.mkOption {
-                      type = lib.types.str;
-                      description = "N32F URI";
-                      example = "https://sepp2.localdomain:7777";
-                    };
-
-                    resolve = lib.mkOption {
-                      type = lib.types.nullOr lib.types.str;
-                      default = null;
-                      description = "IP address to resolve the N32F URI to";
-                      example = "127.0.2.252";
-                    };
-
-                    cacert = lib.mkOption {
-                      type = lib.types.nullOr lib.types.str;
-                      default = null;
-                      description = "Path to CA certificate for N32F";
-                      example = "open5gs-unstable/etc/open5gs/tls/ca.crt";
-                    };
-
-                    client_private_key = lib.mkOption {
-                      type = lib.types.nullOr lib.types.str;
-                      default = null;
-                      description = "Path to N32F client private key";
-                      example = "open5gs-unstable/etc/open5gs/tls/sepp1-n32f.key";
-                    };
-
-                    client_cert = lib.mkOption {
-                      type = lib.types.nullOr lib.types.str;
-                      default = null;
-                      description = "Path to N32F client certificate";
-                      example = "open5gs-unstable/etc/open5gs/tls/sepp1-n32f.crt";
-                    };
-                  };
-                });
-                default = null;
-                description = "N32 forwarding client configuration";
-              };
+    client = {
+      sepp = lib.mkOption {
+        type = lib.types.nullOr (lib.types.listOf (lib.types.submodule {
+          options = {
+            receiver = lib.mkOption {
+              type = lib.types.str;
+              description = "Receiver domain name";
+              example = "sepp2.localdomain";
             };
-          }));
-          default = null;
-          description = "SEPP client configuration";
-        };
+
+            uri = lib.mkOption {
+              type = lib.types.str;
+              description = "SEPP URI";
+              example = "https://sepp2.localdomain:7777";
+            };
+
+            resolve = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "IP address to resolve the URI to";
+              example = "127.0.2.251";
+            };
+
+            cacert = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "Path to CA certificate";
+              example = "open5gs-unstable/etc/open5gs/tls/ca.crt";
+            };
+
+            client_private_key = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "Path to client private key";
+              example = "open5gs-unstable/etc/open5gs/tls/sepp1.key";
+            };
+
+            client_cert = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              description = "Path to client certificate";
+              example = "open5gs-unstable/etc/open5gs/tls/sepp1.crt";
+            };
+
+            n32f = lib.mkOption {
+              type = lib.types.nullOr (lib.types.submodule {
+                options = {
+                  uri = lib.mkOption {
+                    type = lib.types.str;
+                    description = "N32F URI";
+                    example = "https://sepp2.localdomain:7777";
+                  };
+
+                  resolve = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                    description = "IP address to resolve the N32F URI to";
+                    example = "127.0.2.252";
+                  };
+
+                  cacert = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                    description = "Path to CA certificate for N32F";
+                    example = "open5gs-unstable/etc/open5gs/tls/ca.crt";
+                  };
+
+                  client_private_key = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                    description = "Path to N32F client private key";
+                    example = "open5gs-unstable/etc/open5gs/tls/sepp1-n32f.key";
+                  };
+
+                  client_cert = lib.mkOption {
+                    type = lib.types.nullOr lib.types.str;
+                    default = null;
+                    description = "Path to N32F client certificate";
+                    example = "open5gs-unstable/etc/open5gs/tls/sepp1-n32f.crt";
+                  };
+                };
+              });
+              default = null;
+              description = "N32 forwarding client configuration";
+            };
+          };
+        }));
+        default = [
+          {
+            receiver = "sepp2.localdomain";
+            uri = "https://sepp2.localdomain:7777";
+            resolve = "127.0.2.251";
+            n32f = {
+              uri = "https://sepp2.localdomain:7777";
+              resolve = "127.0.2.252";
+            };
+          }
+        ];
+        description = "SEPP client configuration";
       };
     };
   };
@@ -426,7 +448,6 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".sepp1.enable) {
     sepp1 = {
       generated = let
-        # Helper to clean up null values from attrsets
         filterNulls = lib.filterAttrs (n: v: v != null);
 
         yamlContent = {
@@ -498,14 +519,14 @@ in {
                     }))
                 cfg.n32.server;
               }
-              // lib.optionalAttrs (cfg.n32.client.sepp != null) {
+              // lib.optionalAttrs (cfg.client.sepp != null) {
                 client = {
                   sepp = map (sepp:
                     filterNulls (sepp
                       // lib.optionalAttrs (sepp.n32f != null) {
                         n32f = filterNulls sepp.n32f;
                       }))
-                  cfg.n32.client.sepp;
+                  cfg.client.sepp;
                 };
               };
           };

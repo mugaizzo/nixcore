@@ -18,7 +18,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "@localstatedir@/log/open5gs/bsf.log";
+          default = "/var/log/open5gs/bsf.log";
           description = "Path to the BSF log file.";
           example = "/var/log/open5gs/bsf.log";
         };
@@ -109,7 +109,7 @@ in {
                 };
               };
             }));
-            default = null;
+            default = [{ uri = "http://127.0.0.200:7777"; }];
             description = "SCP URIs for SBI client.";
             example = lib.literalExpression ''[{ uri = "http://127.0.0.200:7777"; }]'';
           };

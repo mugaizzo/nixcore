@@ -28,7 +28,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "@localstatedir@/log/open5gs/udr.log";
+          default = "/var/log/open5gs/udr.log";
           description = ''
             Path to the UDR log file.
           '';

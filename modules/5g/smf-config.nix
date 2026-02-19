@@ -18,7 +18,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "/var/tmp/open5gs/install/var/log/open5gs/smf.log";
+          default = "/var/log/open5gs/smf.log";
           description = ''
             Path to the SMF log file.
 
@@ -78,14 +78,24 @@ in {
       server = {
         address = lib.mkOption {
           type = lib.types.str;
-          default = "smf.5gc.mnc070.mcc999.3gppnetwork.org";
+          default = "127.0.0.4";
           description = ''
             SBI (Service Based Interface) server address.
 
             This is the address where the SMF's SBI server will listen for connections.
-            Should follow the 3GPP network naming convention.
           '';
           example = "smf.5gc.mnc001.mcc001.3gppnetwork.org";
+        };
+
+        port = lib.mkOption {
+          type = lib.types.nullOr lib.types.port;
+          default = 7777;
+          description = ''
+            SBI server port.
+
+            The port number where the SMF's SBI server will listen for connections.
+          '';
+          example = 7777;
         };
       };
 
@@ -121,31 +131,53 @@ in {
     };
 
     pfcp = {
-      server = {
-        address = lib.mkOption {
-          type = lib.types.str;
-          default = "127.0.0.4";
-          description = ''
-            PFCP (Packet Forwarding Control Protocol) server address.
+      server = lib.mkOption {
+        type = lib.types.listOf (lib.types.submodule {
+          options = {
+            address = lib.mkOption {
+              type = lib.types.str;
+              description = ''
+                PFCP (Packet Forwarding Control Protocol) server address.
 
-            The address where the SMF's PFCP server will listen for connections from UPFs.
-          '';
-          example = "192.168.0.4";
-        };
+                The address where the SMF's PFCP server will listen for connections from UPFs.
+              '';
+              example = "127.0.0.4";
+            };
+          };
+        });
+        default = [
+          {address = "127.0.0.4";}
+        ];
+        description = ''
+          Server Addresses
+        '';
+        example = [
+          {address = "127.0.0.4";}
+        ];
       };
 
       client = {
-        upf = {
-          address = lib.mkOption {
-            type = lib.types.str;
-            default = "127.0.0.7";
-            description = ''
-              UPF (User Plane Function) address.
+        upf = lib.mkOption {
+          type = lib.types.listOf (lib.types.submodule {
+            options = {
+              address = lib.mkOption {
+                type = lib.types.str;
+                description = ''
+                  UPF (User Plane Function) address.
 
-              The address of the UPF that this SMF will control via PFCP.
-            '';
-            example = "192.168.0.7";
-          };
+                  The address of the UPF that this SMF will control via PFCP.
+                '';
+                example = "192.168.0.7";
+              };
+            };
+          });
+          default = [{address = "127.0.0.7";}];
+          description = ''
+            List of UPF (User Plane Function) addresses.
+
+            The addresses of the UPFs that this SMF will control via PFCP.
+          '';
+          example = [{address = "192.168.0.7";}];
         };
       };
     };
@@ -308,14 +340,14 @@ in {
 
     freeDiameter = lib.mkOption {
       type = lib.types.str;
-      default = "/var/tmp/open5gs/install/etc/freeDiameter/smf.conf";
+      default = "@sysconfdir@/freeDiameter/smf.conf";
       description = ''
         Path to freeDiameter configuration file.
 
         freeDiameter is used for Diameter protocol communication,
         typically for charging and policy control.
       '';
-      example = "/etc/freeDiameter/smf.conf";
+      example = "@sysconfdir@/freeDiameter/smf.conf";
     };
   };
 
@@ -347,7 +379,12 @@ in {
             {
               sbi = {
                 server = [
-                  {address = cfg.sbi.server.address;}
+                  ({
+                      address = cfg.sbi.server.address;
+                    }
+                    // lib.optionalAttrs (cfg.sbi.server.port != null) {
+                      port = cfg.sbi.server.port;
+                    })
                 ];
                 client =
                   lib.optionalAttrs (cfg.sbi.client.nrf.uri != null) {
@@ -358,9 +395,9 @@ in {
                   };
               };
               pfcp = {
-                server = [{address = cfg.pfcp.server.address;}];
+                server = cfg.pfcp.server;
                 client = {
-                  upf = [{address = cfg.pfcp.client.upf.address;}];
+                  upf = cfg.pfcp.client.upf;
                 };
               };
               gtpc = {

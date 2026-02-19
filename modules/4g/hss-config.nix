@@ -27,7 +27,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "@localstatedir@/log/open5gs/hss.log";
+          default = "/var/log/open5gs/hss.log";
           description = ''
             Path to the HSS log file.
           '';
@@ -69,12 +69,12 @@ in {
 
     freeDiameter = lib.mkOption {
       type = lib.types.str;
-      default = "open5gs-unstable/etc/freeDiameter/hss.conf";
+      default = "@sysconfdir@/etc/freeDiameter/hss.conf";
       description = ''
         Path to freeDiameter configuration file for HSS.
         Path is relative to the nix store package root.
       '';
-      example = "open5gs-unstable/etc/freeDiameter/hss.conf";
+      example = "@sysconfdir@/etc/freeDiameter/hss.conf";
     };
 
     metrics = {

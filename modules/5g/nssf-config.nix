@@ -22,7 +22,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "open5gs-unstable/var/log/open5gs/nssf.log";
+          default = "/var/log/open5gs/nssf.log";
           description = "Path to the NSSF log file.";
           example = "/var/log/open5gs/nssf.log";
         };
@@ -81,7 +81,12 @@ in {
             };
           };
         });
-        default = [{ address = "127.0.0.14"; port = 7777; }];
+        default = [
+          {
+            address = "127.0.0.14";
+            port = 7777;
+          }
+        ];
         description = "SBI server configuration.";
       };
 
@@ -109,7 +114,7 @@ in {
               };
             };
           }));
-          default = [{ uri = "http://127.0.0.200:7777"; }];
+          default = [{uri = "http://127.0.0.200:7777";}];
           description = "SBI client SCP URIs.";
         };
         nsi = lib.mkOption {
@@ -140,7 +145,16 @@ in {
               };
             };
           }));
-          default = null;
+          default = [
+            {
+              uri = "http://127.0.0.10:7777";
+
+              s_nssai = {
+                sst = 1;
+                sd = null;
+              };
+            }
+          ];
           description = "SBI client NSI URIs.";
         };
         delegated = lib.mkOption {
@@ -194,34 +208,57 @@ in {
       generated = let
         filterNulls = lib.filterAttrs (n: v: v != null);
         yamlContent = {
-          logger = {
-            file = {
-              path = stripNixStore cfg.logger.file.path;
+          logger =
+            {
+              file = {
+                path = stripNixStore cfg.logger.file.path;
+              };
+            }
+            // lib.optionalAttrs (cfg.logger.level != null) {
+              level = cfg.logger.level;
             };
-          } // lib.optionalAttrs (cfg.logger.level != null) {
-            level = cfg.logger.level;
-          };
 
           global = {
-            max = {
-              ue = cfg.global.max.ue;
-            } // lib.optionalAttrs (cfg.global.max.peer != null) {
-              peer = cfg.global.max.peer;
-            };
+            max =
+              {
+                ue = cfg.global.max.ue;
+              }
+              // lib.optionalAttrs (cfg.global.max.peer != null) {
+                peer = cfg.global.max.peer;
+              };
           };
 
           nssf = {
-            sbi = {
-              server = map filterNulls cfg.sbi.server;
-            } // lib.optionalAttrs (cfg.sbi.client.nrf != null) {
-              client.nrf = cfg.sbi.client.nrf;
-            } // lib.optionalAttrs (cfg.sbi.client.scp != null) {
-              client.scp = cfg.sbi.client.scp;
-            } // lib.optionalAttrs (cfg.sbi.client.nsi != null) {
-              client.nsi = cfg.sbi.client.nsi;
-            } // lib.optionalAttrs (cfg.sbi.client.delegated != null) {
-              client.delegated = cfg.sbi.client.delegated;
-            };
+            sbi =
+              {
+                server = map filterNulls cfg.sbi.server;
+              }
+              // (let
+                clientAttrs =
+                  lib.optionalAttrs (cfg.sbi.client.nrf != null) {
+                    nrf = cfg.sbi.client.nrf;
+                  }
+                  // lib.optionalAttrs (cfg.sbi.client.scp != null) {
+                    scp = cfg.sbi.client.scp;
+                  }
+                  // lib.optionalAttrs (cfg.sbi.client.nsi != null) {
+                    nsi =
+                      map (
+                        entry:
+                          filterNulls {
+                            uri = entry.uri;
+                            s_nssai = filterNulls entry.s_nssai;
+                          }
+                      )
+                      cfg.sbi.client.nsi;
+                  }
+                  // lib.optionalAttrs (cfg.sbi.client.delegated != null) {
+                    delegated = cfg.sbi.client.delegated;
+                  };
+              in
+                lib.optionalAttrs (clientAttrs != {}) {
+                  client = clientAttrs;
+                });
           };
         };
       in

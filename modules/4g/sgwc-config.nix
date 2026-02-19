@@ -18,7 +18,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "open5gs-unstable/var/log/open5gs/sgwc.log";
+          default = "/var/log/open5gs/sgwc.log";
           description = ''
             Path to the SGW-C log file.
           '';
@@ -146,7 +146,7 @@ in {
               };
             };
           }));
-          default = null;
+          default = [{address = "127.0.0.6";}];
           description = ''
             SGW-U client configuration. SGW-C tries to associate with these SGW-U PFCP servers.
           '';
@@ -163,20 +163,24 @@ in {
         filterNulls = lib.filterAttrs (n: v: v != null);
 
         yamlContent = {
-          logger = {
-            file = {
-              path = cfg.logger.file.path;
+          logger =
+            {
+              file = {
+                path = cfg.logger.file.path;
+              };
+            }
+            // lib.optionalAttrs (cfg.logger.level != null) {
+              level = cfg.logger.level;
             };
-          } // lib.optionalAttrs (cfg.logger.level != null) {
-            level = cfg.logger.level;
-          };
 
           global = {
-            max = {
-              ue = cfg.global.max.ue;
-            } // lib.optionalAttrs (cfg.global.max.peer != null) {
-              peer = cfg.global.max.peer;
-            };
+            max =
+              {
+                ue = cfg.global.max.ue;
+              }
+              // lib.optionalAttrs (cfg.global.max.peer != null) {
+                peer = cfg.global.max.peer;
+              };
           };
 
           sgwc = {
@@ -184,13 +188,15 @@ in {
               server = map filterNulls cfg.gtpc.server;
             };
 
-            pfcp = {
-              server = map filterNulls cfg.pfcp.server;
-            } // lib.optionalAttrs (cfg.pfcp.client.sgwu != null) {
-              client = {
-                sgwu = map filterNulls cfg.pfcp.client.sgwu;
+            pfcp =
+              {
+                server = map filterNulls cfg.pfcp.server;
+              }
+              // lib.optionalAttrs (cfg.pfcp.client.sgwu != null) {
+                client = {
+                  sgwu = map filterNulls cfg.pfcp.client.sgwu;
+                };
               };
-            };
           };
         };
       in

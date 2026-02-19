@@ -66,7 +66,7 @@ in {
           key = lib.mkOption {
             type = lib.types.str;
             description = "Path to the private key file.";
-            example = "open5gs-unstable/etc/open5gs/hnet/curve25519-1.key";
+            example = "@sysconfdir@/etc/open5gs/hnet/curve25519-1.key";
           };
         };
       });
@@ -74,32 +74,32 @@ in {
         {
           id = 1;
           scheme = 1;
-          key = "open5gs-unstable/etc/open5gs/hnet/curve25519-1.key";
+          key = "@sysconfdir@/etc/open5gs/hnet/curve25519-1.key";
         }
         {
           id = 2;
           scheme = 2;
-          key = "open5gs-unstable/etc/open5gs/hnet/secp256r1-2.key";
+          key = "@sysconfdir@/etc/open5gs/hnet/secp256r1-2.key";
         }
         {
           id = 3;
           scheme = 1;
-          key = "open5gs-unstable/etc/open5gs/hnet/curve25519-3.key";
+          key = "@sysconfdir@/etc/open5gs/hnet/curve25519-3.key";
         }
         {
           id = 4;
           scheme = 2;
-          key = "open5gs-unstable/etc/open5gs/hnet/secp256r1-4.key";
+          key = "@sysconfdir@/etc/open5gs/hnet/secp256r1-4.key";
         }
         {
           id = 5;
           scheme = 1;
-          key = "open5gs-unstable/etc/open5gs/hnet/curve25519-5.key";
+          key = "@sysconfdir@/etc/open5gs/hnet/curve25519-5.key";
         }
         {
           id = 6;
           scheme = 2;
-          key = "open5gs-unstable/etc/open5gs/hnet/secp256r1-6.key";
+          key = "@sysconfdir@/etc/open5gs/hnet/secp256r1-6.key";
         }
       ];
       description = "Home Network Public Key configuration.";
@@ -236,12 +236,12 @@ in {
                   private_key = lib.mkOption {
                     type = lib.types.str;
                     description = "Path to server private key";
-                    example = "open5gs-unstable/etc/open5gs/tls/udm.key";
+                    example = "@sysconfdir@/etc/open5gs/tls/udm.key";
                   };
                   cert = lib.mkOption {
                     type = lib.types.str;
                     description = "Path to server certificate";
-                    example = "open5gs-unstable/etc/open5gs/tls/udm.crt";
+                    example = "@sysconfdir@/etc/open5gs/tls/udm.crt";
                   };
                   verify_client = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
@@ -252,7 +252,7 @@ in {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "CA certificate for client verification";
-                    example = "open5gs-unstable/etc/open5gs/tls/ca.crt";
+                    example = "@sysconfdir@/etc/open5gs/tls/ca.crt";
                   };
                   sslkeylogfile = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
@@ -277,19 +277,19 @@ in {
                   cacert = lib.mkOption {
                     type = lib.types.str;
                     description = "Path to CA certificate";
-                    example = "open5gs-unstable/etc/open5gs/tls/ca.crt";
+                    example = "@sysconfdir@/etc/open5gs/tls/ca.crt";
                   };
                   client_private_key = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "Path to client private key";
-                    example = "open5gs-unstable/etc/open5gs/tls/udm.key";
+                    example = "@sysconfdir@/etc/open5gs/tls/udm.key";
                   };
                   client_cert = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "Path to client certificate";
-                    example = "open5gs-unstable/etc/open5gs/tls/udm.crt";
+                    example = "@sysconfdir@/etc/open5gs/tls/udm.crt";
                   };
                   sslkeylogfile = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;

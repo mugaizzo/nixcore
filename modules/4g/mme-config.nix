@@ -18,7 +18,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "open5gs-unstable/var/log/open5gs/mme.log";
+          default = "/var/log/open5gs/mme.log";
           description = ''
             Path to the MME log file.
           '';
@@ -60,11 +60,11 @@ in {
 
     freeDiameter = lib.mkOption {
       type = lib.types.str;
-      default = "open5gs-unstable/etc/freeDiameter/mme.conf";
+      default = "@sysconfdir@/etc/freeDiameter/mme.conf";
       description = ''
         Path to freeDiameter configuration file for MME.
       '';
-      example = "/etc/freeDiameter/mme.conf";
+      example = "@sysconfdir@/etc/freeDiameter/mme.conf";
     };
 
     s1ap = {

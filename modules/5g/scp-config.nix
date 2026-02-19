@@ -18,7 +18,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "@localstatedir@/log/open5gs/scp.log";
+          default = "/var/log/open5gs/scp.log";
           description = ''
             Path to the SCP log file.
           '';
@@ -176,7 +176,7 @@ in {
               };
             };
           }));
-          default = null;
+          default = [{uri = "http://127.0.0.10:7777";}];
           description = ''
             NRF client configuration for direct communication or indirect without delegation.
           '';
@@ -322,19 +322,26 @@ in {
             http = cfg.info.port.http;
             https = cfg.info.port.https;
           };
-          domainConfig = if cfg.info.domain != null then
-            map (d: filterNulls {
-              name = d.name;
-              fqdn = d.fqdn;
-              port = filterNulls {
-                http = d.port.http;
-                https = d.port.https;
-              };
-            }) cfg.info.domain
-          else null;
+          domainConfig =
+            if cfg.info.domain != null
+            then
+              map (d:
+                filterNulls {
+                  name = d.name;
+                  fqdn = d.fqdn;
+                  port = filterNulls {
+                    http = d.port.http;
+                    https = d.port.https;
+                  };
+                })
+              cfg.info.domain
+            else null;
         in
           filterNulls {
-            port = if portConfig != {} then portConfig else null;
+            port =
+              if portConfig != {}
+              then portConfig
+              else null;
             domain = domainConfig;
           };
 
@@ -356,46 +363,83 @@ in {
             client_sslkeylogfile = cfg.default.tls.client.client_sslkeylogfile;
           };
           tlsConfig = filterNulls {
-            server = if serverTls != {} then serverTls else null;
-            client = if clientTls != {} then clientTls else null;
+            server =
+              if serverTls != {}
+              then serverTls
+              else null;
+            client =
+              if clientTls != {}
+              then clientTls
+              else null;
           };
         in
-          if tlsConfig != {} then { tls = tlsConfig; } else {};
+          if tlsConfig != {}
+          then {tls = tlsConfig;}
+          else {};
 
         # Build SBI client section
         sbiClient = let
-          delegatedConfig = if cfg.sbi.client.delegated.scp.next != null then {
-            scp.next = if cfg.sbi.client.delegated.scp.next then "yes" else "no";
-          } else {};
+          delegatedConfig =
+            if cfg.sbi.client.delegated.scp.next != null
+            then {
+              scp.next =
+                if cfg.sbi.client.delegated.scp.next
+                then "yes"
+                else "no";
+            }
+            else {};
         in
           filterNulls {
             nrf = cfg.sbi.client.nrf;
             scp = cfg.sbi.client.scp;
-          } // (if delegatedConfig != {} then { delegated = delegatedConfig; } else {});
+          }
+          // (
+            if delegatedConfig != {}
+            then {delegated = delegatedConfig;}
+            else {}
+          );
 
-        yamlContent = {
-          logger = {
-            file = {
-              path = cfg.logger.file.path;
+        yamlContent =
+          {
+            logger =
+              {
+                file = {
+                  path = cfg.logger.file.path;
+                };
+              }
+              // lib.optionalAttrs (cfg.logger.level != null) {
+                level = cfg.logger.level;
+              };
+
+            global = {
+              max =
+                {
+                  ue = cfg.global.max.ue;
+                }
+                // lib.optionalAttrs (cfg.global.max.peer != null) {
+                  peer = cfg.global.max.peer;
+                };
             };
-          } // lib.optionalAttrs (cfg.logger.level != null) {
-            level = cfg.logger.level;
-          };
 
-          global = {
-            max = {
-              ue = cfg.global.max.ue;
-            } // lib.optionalAttrs (cfg.global.max.peer != null) {
-              peer = cfg.global.max.peer;
-            };
-          };
-
-          scp = filterNulls {
-            sbi = {
-              server = map filterNulls cfg.sbi.server;
-            } // (if sbiClient != {} then { client = sbiClient; } else {});
-          } // (if infoSection != {} then { info = infoSection; } else {});
-        } // defaultSection;
+            scp =
+              filterNulls {
+                sbi =
+                  {
+                    server = map filterNulls cfg.sbi.server;
+                  }
+                  // (
+                    if sbiClient != {}
+                    then {client = sbiClient;}
+                    else {}
+                  );
+              }
+              // (
+                if infoSection != {}
+                then {info = infoSection;}
+                else {}
+              );
+          }
+          // defaultSection;
       in
         yamlFormat.generate "scp.yaml" yamlContent;
     };

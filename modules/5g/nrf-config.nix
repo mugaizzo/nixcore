@@ -18,7 +18,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "@localstatedir@/log/open5gs/nrf.log";
+          default = "/var/log/open5gs/nrf.log";
           description = ''
             Path to the NRF log file.
           '';

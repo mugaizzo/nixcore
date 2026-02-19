@@ -5,6 +5,26 @@
   ...
 }: let
   cfg = config.open5gs;
+  generatedNFNames = [
+    "mme"
+    "hss"
+    "sgwc"
+    "sgwu"
+    "amf"
+    "smf"
+    "upf"
+    "pcf"
+    "udr"
+    "udm"
+    "nrf"
+    "nssf"
+    "ausf"
+    "bsf"
+    "scp"
+    "pcrf"
+    "sepp1"
+    "sepp2"
+  ];
 in {
   imports = [
     # 4G modules
@@ -31,6 +51,37 @@ in {
   ];
 
   options.open5gs = {
+    generated = lib.mkOption {
+      default = {};
+      type = lib.types.attrsOf lib.types.path;
+      description = "Generated Open5GS YAML files keyed by network function name.";
+    };
+
+    common = {
+      plmn = {
+        mcc = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default =  "999";
+          description = "Default Mobile Country Code used across network functions when set; otherwise functions use their own configuration or built-in defaults.";
+          example = "999";
+        };
+        mnc = lib.mkOption {
+          type = lib.types.nullOr lib.types.str;
+          default = "70";
+          description = "Default Mobile Network Code used across network functions when set; otherwise functions use their own configuration or built-in defaults.";
+          example = "70";
+        };
+      };
+
+      logger = {
+        level = lib.mkOption {
+          type = lib.types.nullOr (lib.types.enum ["fatal" "error" "warn" "info" "debug" "trace"]);
+          default = null;
+          description = "Default log level for all network functions";
+        };
+      };
+    };
+
     "4g" = {
       enable = lib.mkEnableOption "Open5GS 4G/EPC network functions";
 
@@ -141,5 +192,16 @@ in {
         sepp2.enable = lib.mkDefault true;
       };
     })
+
+    # Expose all generated YAML paths in one attrset for easy consumption
+    {
+      open5gs.generated = lib.filterAttrs (_: v: v != null) (
+        builtins.listToAttrs (map (nf: {
+            name = nf;
+            value = lib.attrByPath [nf "generated"] null config;
+          })
+          generatedNFNames)
+      );
+    }
   ];
 }
