@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.smf;
@@ -354,79 +355,66 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".smf.enable) {
     smf = {
       generated = let
-        yamlContent = {
-          logger =
-            {
-              file = {
-                inherit (cfg.logger.file) path;
-              };
-            }
-            // lib.optionalAttrs (cfg.logger.level != null) {
-              level = cfg.logger.level;
+        yamlContent = fltr.filterNullsRecursive {
+          logger = {
+            file = {
+              path = cfg.logger.file.path;
             };
-
-          global = {
-            max =
-              {
-                ue = cfg.global.max.ue;
-              }
-              // lib.optionalAttrs (cfg.global.max.peer != null) {
-                peer = cfg.global.max.peer;
-              };
+            level = cfg.logger.level;
           };
 
-          smf =
-            {
-              sbi = {
-                server = [
-                  ({
-                      address = cfg.sbi.server.address;
-                    }
-                    // lib.optionalAttrs (cfg.sbi.server.port != null) {
-                      port = cfg.sbi.server.port;
-                    })
-                ];
-                client =
-                  lib.optionalAttrs (cfg.sbi.client.nrf.uri != null) {
-                    nrf = [{uri = cfg.sbi.client.nrf.uri;}];
-                  }
-                  // {
-                    scp = [{uri = cfg.sbi.client.scp.uri;}];
-                  };
-              };
-              pfcp = {
-                server = cfg.pfcp.server;
-                client = {
-                  upf = cfg.pfcp.client.upf;
-                };
-              };
-              gtpc = {
-                server = [{address = cfg.gtpc.server.address;}];
-              };
-              gtpu = {
-                server = [{address = cfg.gtpu.server.address;}];
-              };
-              metrics = {
-                server = [
-                  {
-                    address = cfg.metrics.server.address;
-                    port = cfg.metrics.server.port;
-                  }
-                ];
-              };
-              session = cfg.session;
-              dns = cfg.dns;
-              mtu = cfg.mtu;
-              freeDiameter = cfg.freeDiameter;
-            }
-            // lib.optionalAttrs (cfg.pCscf != null) {
-              p-cscf = cfg.pCscf;
-            }
-            // lib.optionalAttrs (cfg.ctf.enabled != null) {
-              ctf = {
-                enabled = cfg.ctf.enabled;
+          global = {
+            max = {
+              ue = cfg.global.max.ue;
+              peer = cfg.global.max.peer;
+            };
+          };
+
+          smf = {
+            sbi = {
+              server = [
+                {
+                  address = cfg.sbi.server.address;
+                  port = cfg.sbi.server.port;
+                }
+              ];
+              client = {
+                nrf =
+                  if cfg.sbi.client.nrf.uri != null
+                  then [{uri = cfg.sbi.client.nrf.uri;}]
+                  else null;
+                scp = [{uri = cfg.sbi.client.scp.uri;}];
               };
             };
+            pfcp = {
+              server = cfg.pfcp.server;
+              client = {
+                upf = cfg.pfcp.client.upf;
+              };
+            };
+            gtpc = {
+              server = [{address = cfg.gtpc.server.address;}];
+            };
+            gtpu = {
+              server = [{address = cfg.gtpu.server.address;}];
+            };
+            metrics = {
+              server = [
+                {
+                  address = cfg.metrics.server.address;
+                  port = cfg.metrics.server.port;
+                }
+              ];
+            };
+            session = cfg.session;
+            dns = cfg.dns;
+            mtu = cfg.mtu;
+            freeDiameter = cfg.freeDiameter;
+            p-cscf = cfg.pCscf;
+            ctf = {
+              enabled = cfg.ctf.enabled;
+            };
+          };
         };
       in
         yamlFormat.generate "smf.yaml" yamlContent;

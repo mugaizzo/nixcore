@@ -61,7 +61,7 @@ in {
       plmn = {
         mcc = lib.mkOption {
           type = lib.types.nullOr lib.types.str;
-          default =  "999";
+          default = "999";
           description = "Default Mobile Country Code used across network functions when set; otherwise functions use their own configuration or built-in defaults.";
           example = "999";
         };
@@ -83,7 +83,11 @@ in {
     };
 
     "4g" = {
-      enable = lib.mkEnableOption "Open5GS 4G/EPC network functions";
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Open5GS 4G/EPC network functions";
+      };
 
       mme = {
         enable = lib.mkEnableOption "MME (Mobility Management Entity)";
@@ -103,7 +107,11 @@ in {
     };
 
     "5g" = {
-      enable = lib.mkEnableOption "Open5GS 5G Core network functions";
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Open5GS 4G/EPC network functions";
+      };
 
       amf = {
         enable = lib.mkEnableOption "AMF (Access and Mobility Management Function)";

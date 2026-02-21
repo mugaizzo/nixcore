@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.udm;
@@ -66,7 +67,7 @@ in {
           key = lib.mkOption {
             type = lib.types.str;
             description = "Path to the private key file.";
-            example = "@sysconfdir@/etc/open5gs/hnet/curve25519-1.key";
+            example = "@sysconfdir@/open5gs/hnet/curve25519-1.key";
           };
         };
       });
@@ -74,32 +75,32 @@ in {
         {
           id = 1;
           scheme = 1;
-          key = "@sysconfdir@/etc/open5gs/hnet/curve25519-1.key";
+          key = "@sysconfdir@/open5gs/hnet/curve25519-1.key";
         }
         {
           id = 2;
           scheme = 2;
-          key = "@sysconfdir@/etc/open5gs/hnet/secp256r1-2.key";
+          key = "@sysconfdir@/open5gs/hnet/secp256r1-2.key";
         }
         {
           id = 3;
           scheme = 1;
-          key = "@sysconfdir@/etc/open5gs/hnet/curve25519-3.key";
+          key = "@sysconfdir@/open5gs/hnet/curve25519-3.key";
         }
         {
           id = 4;
           scheme = 2;
-          key = "@sysconfdir@/etc/open5gs/hnet/secp256r1-4.key";
+          key = "@sysconfdir@/open5gs/hnet/secp256r1-4.key";
         }
         {
           id = 5;
           scheme = 1;
-          key = "@sysconfdir@/etc/open5gs/hnet/curve25519-5.key";
+          key = "@sysconfdir@/open5gs/hnet/curve25519-5.key";
         }
         {
           id = 6;
           scheme = 2;
-          key = "@sysconfdir@/etc/open5gs/hnet/secp256r1-6.key";
+          key = "@sysconfdir@/open5gs/hnet/secp256r1-6.key";
         }
       ];
       description = "Home Network Public Key configuration.";
@@ -236,12 +237,12 @@ in {
                   private_key = lib.mkOption {
                     type = lib.types.str;
                     description = "Path to server private key";
-                    example = "@sysconfdir@/etc/open5gs/tls/udm.key";
+                    example = "@sysconfdir@/open5gs/tls/udm.key";
                   };
                   cert = lib.mkOption {
                     type = lib.types.str;
                     description = "Path to server certificate";
-                    example = "@sysconfdir@/etc/open5gs/tls/udm.crt";
+                    example = "@sysconfdir@/open5gs/tls/udm.crt";
                   };
                   verify_client = lib.mkOption {
                     type = lib.types.nullOr lib.types.bool;
@@ -252,7 +253,7 @@ in {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "CA certificate for client verification";
-                    example = "@sysconfdir@/etc/open5gs/tls/ca.crt";
+                    example = "@sysconfdir@/open5gs/tls/ca.crt";
                   };
                   sslkeylogfile = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
@@ -277,19 +278,19 @@ in {
                   cacert = lib.mkOption {
                     type = lib.types.str;
                     description = "Path to CA certificate";
-                    example = "@sysconfdir@/etc/open5gs/tls/ca.crt";
+                    example = "@sysconfdir@/open5gs/tls/ca.crt";
                   };
                   client_private_key = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "Path to client private key";
-                    example = "@sysconfdir@/etc/open5gs/tls/udm.key";
+                    example = "@sysconfdir@/open5gs/tls/udm.key";
                   };
                   client_cert = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
                     default = null;
                     description = "Path to client certificate";
-                    example = "@sysconfdir@/etc/open5gs/tls/udm.crt";
+                    example = "@sysconfdir@/open5gs/tls/udm.crt";
                   };
                   sslkeylogfile = lib.mkOption {
                     type = lib.types.nullOr lib.types.str;
@@ -312,75 +313,40 @@ in {
 
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".udm.enable) {
     udm = {
-      generated =
-        let
-          filterNulls = lib.filterAttrs (n: v: v != null);
-          yamlContent = filterNulls {
-            logger =
-              {
-                file = {
-                  path = cfg.logger.file.path;
-                };
-              }
-              // lib.optionalAttrs (cfg.logger.level != null) {
-                level = cfg.logger.level;
-              };
-
-            global = {
-              max =
-                {
-                  ue = cfg.global.max.ue;
-                }
-                // lib.optionalAttrs (cfg.global.max.peer != null) {
-                  peer = cfg.global.max.peer;
-                };
+      generated = let
+        yamlContent = fltr.filterNullsRecursive {
+          logger = {
+            file = {
+              path = cfg.logger.file.path;
             };
-
-            udm = {
-              hnet = cfg.hnet;
-              sbi = {
-                server = map filterNulls cfg.sbi.server;
-                client =
-                  filterNulls {
-                    nrf = cfg.sbi.client.nrf;
-                    scp = cfg.sbi.client.scp;
-                  }
-                  // lib.optionalAttrs (cfg.sbi.client.delegated != null) {
-                    delegated = let
-                      delegated = cfg.sbi.client.delegated;
-                    in
-                      filterNulls {
-                        nrf =
-                          if delegated.nrf != null
-                          then filterNulls delegated.nrf
-                          else null;
-                        scp =
-                          if delegated.scp != null
-                          then filterNulls delegated.scp
-                          else null;
-                      };
-                  };
-              };
-            };
-
-            default =
-              if cfg.default.tls != null
-              then {
-                tls = filterNulls {
-                  server =
-                    if cfg.default.tls.server != null
-                    then filterNulls cfg.default.tls.server
-                    else null;
-                  client =
-                    if cfg.default.tls.client != null
-                    then filterNulls cfg.default.tls.client
-                    else null;
-                };
-              }
-              else null;
+            level = cfg.logger.level;
           };
-        in
-          yamlFormat.generate "udm.yaml" yamlContent;
+
+          global = {
+            max = {
+              ue = cfg.global.max.ue;
+              peer = cfg.global.max.peer;
+            };
+          };
+
+          udm = {
+            hnet = cfg.hnet;
+            sbi = {
+              server = cfg.sbi.server;
+              client = {
+                nrf = cfg.sbi.client.nrf;
+                scp = cfg.sbi.client.scp;
+                delegated = cfg.sbi.client.delegated;
+              };
+            };
+          };
+
+          default = {
+            tls = cfg.default.tls;
+          };
+        };
+      in
+        yamlFormat.generate "udm.yaml" yamlContent;
     };
   };
 }

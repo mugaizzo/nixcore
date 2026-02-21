@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.sepp1;
@@ -448,87 +449,50 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".sepp1.enable) {
     sepp1 = {
       generated = let
-        filterNulls = lib.filterAttrs (n: v: v != null);
 
-        yamlContent = {
-          logger =
-            {
-              file = {
-                path = cfg.logger.file.path;
-              };
-            }
-            // lib.optionalAttrs (cfg.logger.level != null) {
-              level = cfg.logger.level;
+        yamlContent = fltr.filterNullsRecursive {
+          logger.file.path = cfg.logger.file.path;
+
+          global.max.ue = cfg.global.max.ue;
+          sepp = {
+            info = {
+              port.http = cfg.info.port.http;
+              port.https = cfg.info.port.https;
             };
 
-          global = {
-            max =
-              {
-                ue = cfg.global.max.ue;
-              }
-              // lib.optionalAttrs (cfg.global.max.peer != null) {
-                peer = cfg.global.max.peer;
-              };
-          };
-
-          sepp = filterNulls {
-            info = lib.optionalAttrs (cfg.info.port.http != null || cfg.info.port.https != null) {
-              port = filterNulls {
-                http = cfg.info.port.http;
-                https = cfg.info.port.https;
-              };
-            };
-
-            default =
-              lib.optionalAttrs (
-                cfg.default.tls.server.private_key
-                != null
-                || cfg.default.tls.client.cacert != null
-              ) {
-                tls = filterNulls {
-                  server = filterNulls {
-                    private_key = cfg.default.tls.server.private_key;
-                    cert = cfg.default.tls.server.cert;
-                    verify_client = cfg.default.tls.server.verify_client;
-                    verify_client_cacert = cfg.default.tls.server.verify_client_cacert;
-                    sslkeylogfile = cfg.default.tls.server.sslkeylogfile;
-                  };
-                  client = filterNulls {
-                    cacert = cfg.default.tls.client.cacert;
-                    client_private_key = cfg.default.tls.client.client_private_key;
-                    client_cert = cfg.default.tls.client.client_cert;
-                    client_sslkeylogfile = cfg.default.tls.client.client_sslkeylogfile;
-                  };
+            default = {
+              tls = {
+                server = {
+                  private_key = cfg.default.tls.server.private_key;
+                  cert = cfg.default.tls.server.cert;
+                  verify_client = cfg.default.tls.server.verify_client;
+                  verify_client_cacert = cfg.default.tls.server.verify_client_cacert;
+                  sslkeylogfile = cfg.default.tls.server.sslkeylogfile;
+                };
+                client = {
+                  cacert = cfg.default.tls.client.cacert;
+                  client_private_key = cfg.default.tls.client.client_private_key;
+                  client_cert = cfg.default.tls.client.client_cert;
+                  client_sslkeylogfile = cfg.default.tls.client.client_sslkeylogfile;
                 };
               };
+            };
 
             sbi = {
               server = cfg.sbi.server;
-              client = filterNulls {
+              client = {
                 nrf = cfg.sbi.client.nrf;
                 scp = cfg.sbi.client.scp;
               };
             };
 
-            n32 =
-              {
-                server = map (srv:
-                  filterNulls (srv
-                    // lib.optionalAttrs (srv.n32f != null) {
-                      n32f = filterNulls srv.n32f;
-                    }))
-                cfg.n32.server;
-              }
-              // lib.optionalAttrs (cfg.client.sepp != null) {
-                client = {
-                  sepp = map (sepp:
-                    filterNulls (sepp
-                      // lib.optionalAttrs (sepp.n32f != null) {
-                        n32f = filterNulls sepp.n32f;
-                      }))
-                  cfg.client.sepp;
-                };
+            n32 = {
+              server = cfg.n32.server;
+
+              client = {
+                sepp = cfg.client.sepp;
               };
+            };
           };
         };
       in

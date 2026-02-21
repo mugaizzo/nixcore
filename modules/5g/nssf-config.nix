@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.nssf;
@@ -129,7 +130,7 @@ in {
                 type = lib.types.submodule {
                   options = {
                     sst = lib.mkOption {
-                      type = lib.types.int;
+                      type = lib.types.nullOr lib.types.int;
                       description = "Slice/Service Type";
                       example = 1;
                     };
@@ -206,59 +207,31 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".nssf.enable) {
     nssf = {
       generated = let
-        filterNulls = lib.filterAttrs (n: v: v != null);
-        yamlContent = {
-          logger =
-            {
-              file = {
-                path = stripNixStore cfg.logger.file.path;
-              };
-            }
-            // lib.optionalAttrs (cfg.logger.level != null) {
-              level = cfg.logger.level;
+        yamlContent = fltr.filterNullsRecursive {
+          logger = {
+            file = {
+              path = cfg.logger.file.path;
             };
+            level = cfg.logger.level;
+          };
 
           global = {
-            max =
-              {
-                ue = cfg.global.max.ue;
-              }
-              // lib.optionalAttrs (cfg.global.max.peer != null) {
-                peer = cfg.global.max.peer;
-              };
+            max = {
+              ue = cfg.global.max.ue;
+              peer = cfg.global.max.peer;
+            };
           };
 
           nssf = {
-            sbi =
-              {
-                server = map filterNulls cfg.sbi.server;
-              }
-              // (let
-                clientAttrs =
-                  lib.optionalAttrs (cfg.sbi.client.nrf != null) {
-                    nrf = cfg.sbi.client.nrf;
-                  }
-                  // lib.optionalAttrs (cfg.sbi.client.scp != null) {
-                    scp = cfg.sbi.client.scp;
-                  }
-                  // lib.optionalAttrs (cfg.sbi.client.nsi != null) {
-                    nsi =
-                      map (
-                        entry:
-                          filterNulls {
-                            uri = entry.uri;
-                            s_nssai = filterNulls entry.s_nssai;
-                          }
-                      )
-                      cfg.sbi.client.nsi;
-                  }
-                  // lib.optionalAttrs (cfg.sbi.client.delegated != null) {
-                    delegated = cfg.sbi.client.delegated;
-                  };
-              in
-                lib.optionalAttrs (clientAttrs != {}) {
-                  client = clientAttrs;
-                });
+            sbi = {
+              server = cfg.sbi.server;
+              client = {
+                nrf = cfg.sbi.client.nrf;
+                scp = cfg.sbi.client.scp;
+                nsi = cfg.sbi.client.nsi;
+                delegated = cfg.sbi.client.delegated;
+              };
+            };
           };
         };
       in

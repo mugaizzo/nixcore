@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.scp;
@@ -313,133 +314,64 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".scp.enable) {
     scp = {
       generated = let
-        # Helper to clean up null values from attrsets
-        filterNulls = lib.filterAttrs (n: v: v != null);
-
-        # Build info section with port and domain
-        infoSection = let
-          portConfig = filterNulls {
-            http = cfg.info.port.http;
-            https = cfg.info.port.https;
-          };
-          domainConfig =
-            if cfg.info.domain != null
-            then
-              map (d:
-                filterNulls {
-                  name = d.name;
-                  fqdn = d.fqdn;
-                  port = filterNulls {
-                    http = d.port.http;
-                    https = d.port.https;
-                  };
-                })
-              cfg.info.domain
-            else null;
-        in
-          filterNulls {
-            port =
-              if portConfig != {}
-              then portConfig
-              else null;
-            domain = domainConfig;
+        yamlContent = fltr.filterNullsRecursive {
+          logger = {
+            file = {
+              path = cfg.logger.file.path;
+            };
+            level = cfg.logger.level;
           };
 
-        # Build default TLS section
-        defaultSection = let
-          serverTls = filterNulls {
-            scheme = cfg.default.tls.server.scheme;
-            private_key = cfg.default.tls.server.private_key;
-            cert = cfg.default.tls.server.cert;
-            verify_client = cfg.default.tls.server.verify_client;
-            verify_client_cacert = cfg.default.tls.server.verify_client_cacert;
-            sslkeylogfile = cfg.default.tls.server.sslkeylogfile;
+          global = {
+            max = {
+              ue = cfg.global.max.ue;
+              peer = cfg.global.max.peer;
+            };
           };
-          clientTls = filterNulls {
-            scheme = cfg.default.tls.client.scheme;
-            cacert = cfg.default.tls.client.cacert;
-            client_private_key = cfg.default.tls.client.client_private_key;
-            client_cert = cfg.default.tls.client.client_cert;
-            client_sslkeylogfile = cfg.default.tls.client.client_sslkeylogfile;
-          };
-          tlsConfig = filterNulls {
-            server =
-              if serverTls != {}
-              then serverTls
-              else null;
-            client =
-              if clientTls != {}
-              then clientTls
-              else null;
-          };
-        in
-          if tlsConfig != {}
-          then {tls = tlsConfig;}
-          else {};
 
-        # Build SBI client section
-        sbiClient = let
-          delegatedConfig =
-            if cfg.sbi.client.delegated.scp.next != null
-            then {
-              scp.next =
-                if cfg.sbi.client.delegated.scp.next
-                then "yes"
-                else "no";
-            }
-            else {};
-        in
-          filterNulls {
-            nrf = cfg.sbi.client.nrf;
-            scp = cfg.sbi.client.scp;
-          }
-          // (
-            if delegatedConfig != {}
-            then {delegated = delegatedConfig;}
-            else {}
-          );
-
-        yamlContent =
-          {
-            logger =
-              {
-                file = {
-                  path = cfg.logger.file.path;
-                };
-              }
-              // lib.optionalAttrs (cfg.logger.level != null) {
-                level = cfg.logger.level;
+          scp = {
+            info = {
+              port = {
+                http = cfg.info.port.http;
+                https = cfg.info.port.https;
               };
-
-            global = {
-              max =
-                {
-                  ue = cfg.global.max.ue;
-                }
-                // lib.optionalAttrs (cfg.global.max.peer != null) {
-                  peer = cfg.global.max.peer;
-                };
+              domain = cfg.info.domain;
             };
 
-            scp =
-              filterNulls {
-                sbi =
-                  {
-                    server = map filterNulls cfg.sbi.server;
-                  }
-                  // (
-                    if sbiClient != {}
-                    then {client = sbiClient;}
-                    else {}
-                  );
-              }
-              // (
-                if infoSection != {}
-                then {info = infoSection;}
-                else {}
-              );
-          }
-          // defaultSection;
+            sbi = {
+              server = cfg.sbi.server;
+              client = {
+                nrf = cfg.sbi.client.nrf;
+                scp = cfg.sbi.client.scp;
+                delegated = {
+                  scp = {
+                    next = cfg.sbi.client.delegated.scp.next;
+                  };
+                };
+              };
+            };
+          };
+
+          default = {
+            tls = {
+              server = {
+                scheme = cfg.default.tls.server.scheme;
+                private_key = cfg.default.tls.server.private_key;
+                cert = cfg.default.tls.server.cert;
+                verify_client = cfg.default.tls.server.verify_client;
+                verify_client_cacert = cfg.default.tls.server.verify_client_cacert;
+                sslkeylogfile = cfg.default.tls.server.sslkeylogfile;
+              };
+              client = {
+                scheme = cfg.default.tls.client.scheme;
+                cacert = cfg.default.tls.client.cacert;
+                client_private_key = cfg.default.tls.client.client_private_key;
+                client_cert = cfg.default.tls.client.client_cert;
+                client_sslkeylogfile = cfg.default.tls.client.client_sslkeylogfile;
+              };
+            };
+          };
+        };
       in
         yamlFormat.generate "scp.yaml" yamlContent;
     };

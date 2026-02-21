@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.ausf;
@@ -291,69 +292,35 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".ausf.enable) {
     ausf = {
       generated = let
-        filterNulls = lib.filterAttrs (n: v: v != null);
-        yamlContent = filterNulls {
-          logger =
-            {
-              file = {
-                path = cfg.logger.file.path;
-              };
-            }
-            // lib.optionalAttrs (cfg.logger.level != null) {
-              level = cfg.logger.level;
+        yamlContent = fltr.filterNullsRecursive {
+          logger = {
+            file = {
+              path = cfg.logger.file.path;
             };
+            level = cfg.logger.level;
+          };
 
           global = {
-            max =
-              {
-                ue = cfg.global.max.ue;
-              }
-              // lib.optionalAttrs (cfg.global.max.peer != null) {
-                peer = cfg.global.max.peer;
-              };
+            max = {
+              ue = cfg.global.max.ue;
+              peer = cfg.global.max.peer;
+            };
           };
 
           ausf = {
             sbi = {
-              server = map filterNulls cfg.sbi.server;
-              client =
-                filterNulls {
-                  nrf = cfg.sbi.client.nrf;
-                  scp = cfg.sbi.client.scp;
-                }
-                // lib.optionalAttrs (cfg.sbi.client.delegated != null) {
-                  delegated = let
-                    delegated = cfg.sbi.client.delegated;
-                  in
-                    filterNulls {
-                      nrf =
-                        if delegated.nrf != null
-                        then filterNulls delegated.nrf
-                        else null;
-                      scp =
-                        if delegated.scp != null
-                        then filterNulls delegated.scp
-                        else null;
-                    };
-                };
+              server = cfg.sbi.server;
+              client = {
+                nrf = cfg.sbi.client.nrf;
+                scp = cfg.sbi.client.scp;
+                delegated = cfg.sbi.client.delegated;
+              };
             };
           };
 
-          default =
-            if cfg.default.tls != null
-            then {
-              tls = filterNulls {
-                server =
-                  if cfg.default.tls.server != null
-                  then filterNulls cfg.default.tls.server
-                  else null;
-                client =
-                  if cfg.default.tls.client != null
-                  then filterNulls cfg.default.tls.client
-                  else null;
-              };
-            }
-            else null;
+          default = {
+            tls = cfg.default.tls;
+          };
         };
       in
         yamlFormat.generate "ausf.yaml" yamlContent;

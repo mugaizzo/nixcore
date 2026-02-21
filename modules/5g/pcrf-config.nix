@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.pcrf;
@@ -420,32 +421,20 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".pcrf.enable) {
     pcrf = {
       generated = let
-        # Helper to clean up null values from attrsets
-        filterNulls = lib.filterAttrs (n: v: v != null);
 
-        # Recursively filter nulls from nested structures
-        deepFilterNulls = value:
-          if lib.isAttrs value
-          then lib.mapAttrs (n: v: deepFilterNulls v) (filterNulls value)
-          else if lib.isList value
-          then map deepFilterNulls value
-          else value;
-
-        yamlContent = {
+        yamlContent = fltr.filterNullsRecursive {
           db_uri = cfg.db_uri;
 
           logger = {
             file = {
               path = cfg.logger.file.path;
             };
-          } // lib.optionalAttrs (cfg.logger.level != null) {
             level = cfg.logger.level;
           };
 
           global = {
             max = {
               ue = cfg.global.max.ue;
-            } // lib.optionalAttrs (cfg.global.max.peer != null) {
               peer = cfg.global.max.peer;
             };
           };
@@ -456,8 +445,8 @@ in {
               server = cfg.pcrf.metrics.server;
             };
           };
-        } // lib.optionalAttrs (cfg.policy != null) {
-          policy = map deepFilterNulls cfg.policy;
+
+          policy = cfg.policy;
         };
       in
         yamlFormat.generate "pcrf.yaml" yamlContent;

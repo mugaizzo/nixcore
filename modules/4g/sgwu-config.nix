@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.sgwu;
@@ -18,7 +19,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "open5gs-unstable/var/log/open5gs/sgwu.log";
+          default = "/var/log/open5gs/sgwu.log";
           description = ''
             Path to the SGW-U log file.
           '';
@@ -171,43 +172,31 @@ in {
   config = lib.mkIf (open5gsCfg."4g".enable && open5gsCfg."4g".sgwu.enable) {
     sgwu = {
       generated = let
-        # Helper to clean up null values from attrsets
-        filterNulls = lib.filterAttrs (n: v: v != null);
-
-        yamlContent = {
-          logger =
-            {
-              file = {
-                path = cfg.logger.file.path;
-              };
-            }
-            // lib.optionalAttrs (cfg.logger.level != null) {
-              level = cfg.logger.level;
+        yamlContent = fltr.filterNullsRecursive {
+          logger = {
+            file = {
+              path = cfg.logger.file.path;
             };
+            level = cfg.logger.level;
+          };
 
           global = {
-            max =
-              {
-                ue = cfg.global.max.ue;
-              }
-              // lib.optionalAttrs (cfg.global.max.peer != null) {
-                peer = cfg.global.max.peer;
-              };
+            max = {
+              ue = cfg.global.max.ue;
+              peer = cfg.global.max.peer;
+            };
           };
 
           sgwu = {
-            pfcp =
-              {
-                server = map filterNulls cfg.pfcp.server;
-              }
-              // lib.optionalAttrs (cfg.pfcp.client.sgwc != null) {
-                client = {
-                  sgwc = cfg.pfcp.client.sgwc;
-                };
+            pfcp = {
+              server = cfg.pfcp.server;
+              client = {
+                sgwc = cfg.pfcp.client.sgwc;
               };
+            };
 
             gtpu = {
-              server = map filterNulls cfg.gtpu.server;
+              server = cfg.gtpu.server;
             };
           };
         };

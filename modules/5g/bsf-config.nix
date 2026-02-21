@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.bsf;
@@ -79,7 +80,10 @@ in {
             };
           });
           default = [
-            { address = "127.0.0.15"; port = 7777; }
+            {
+              address = "127.0.0.15";
+              port = 7777;
+            }
           ];
           description = "SBI server configuration.";
         };
@@ -109,7 +113,7 @@ in {
                 };
               };
             }));
-            default = [{ uri = "http://127.0.0.200:7777"; }];
+            default = [{uri = "http://127.0.0.200:7777";}];
             description = "SCP URIs for SBI client.";
             example = lib.literalExpression ''[{ uri = "http://127.0.0.200:7777"; }]'';
           };
@@ -238,42 +242,36 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".bsf.enable) {
     bsf = {
       generated = let
-        filterNulls = lib.filterAttrs (n: v: v != null);
-
-        yamlContent = {
+        yamlContent = fltr.filterNullsRecursive {
           logger = {
             file = {
               path = cfg.logger.file.path;
             };
-          } // lib.optionalAttrs (cfg.logger.level != null) {
             level = cfg.logger.level;
           };
 
           global = {
             max = {
               ue = cfg.global.max.ue;
-            } // lib.optionalAttrs (cfg.global.max.peer != null) {
               peer = cfg.global.max.peer;
             };
           };
 
           bsf = {
             sbi = {
-              server = map filterNulls cfg.bsf.sbi.server;
-            } // lib.optionalAttrs (cfg.bsf.sbi.client.nrf != null) {
-              client.nrf = cfg.bsf.sbi.client.nrf;
-            } // lib.optionalAttrs (cfg.bsf.sbi.client.scp != null) {
-              client.scp = cfg.bsf.sbi.client.scp;
-            } // lib.optionalAttrs (cfg.bsf.sbi.client.delegated != null) {
-              client.delegated = cfg.bsf.sbi.client.delegated;
+              server = cfg.bsf.sbi.server;
+              client = {
+                nrf = cfg.bsf.sbi.client.nrf;
+                scp = cfg.bsf.sbi.client.scp;
+                delegated = cfg.bsf.sbi.client.delegated;
+              };
             };
           };
 
-        } // lib.optionalAttrs (cfg.default.tls.server.scheme != null || cfg.default.tls.server.private_key != null || cfg.default.tls.server.cert != null || cfg.default.tls.server.sslkeylogfile != null || cfg.default.tls.server.verify_client != null || cfg.default.tls.server.verify_client_cacert != null || cfg.default.tls.client.scheme != null || cfg.default.tls.client.cacert != null || cfg.default.tls.client.client_sslkeylogfile != null || cfg.default.tls.client.client_private_key != null || cfg.default.tls.client.client_cert != null) {
           default = {
             tls = {
-              server = filterNulls cfg.default.tls.server;
-              client = filterNulls cfg.default.tls.client;
+              server = cfg.default.tls.server;
+              client = cfg.default.tls.client;
             };
           };
         };

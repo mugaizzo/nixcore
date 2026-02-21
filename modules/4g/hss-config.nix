@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.hss;
@@ -69,12 +70,12 @@ in {
 
     freeDiameter = lib.mkOption {
       type = lib.types.str;
-      default = "@sysconfdir@/etc/freeDiameter/hss.conf";
+      default = "@sysconfdir@/freeDiameter/hss.conf";
       description = ''
         Path to freeDiameter configuration file for HSS.
         Path is relative to the nix store package root.
       '';
-      example = "@sysconfdir@/etc/freeDiameter/hss.conf";
+      example = "@sysconfdir@/freeDiameter/hss.conf";
     };
 
     metrics = {
@@ -128,21 +129,19 @@ in {
   config = lib.mkIf (open5gsCfg."4g".enable && open5gsCfg."4g".hss.enable) {
     hss = {
       generated = let
-        yamlContent = {
+        yamlContent = fltr.filterNullsRecursive {
           db_uri = cfg.db_uri;
 
           logger = {
             file = {
               path = cfg.logger.file.path;
             };
-          } // lib.optionalAttrs (cfg.logger.level != null) {
             level = cfg.logger.level;
           };
 
           global = {
             max = {
               ue = cfg.global.max.ue;
-            } // lib.optionalAttrs (cfg.global.max.peer != null) {
               peer = cfg.global.max.peer;
             };
           };
@@ -153,9 +152,8 @@ in {
             metrics = {
               server = cfg.metrics.server;
             };
-          } // lib.optionalAttrs (cfg.sms_over_ims != null) {
+
             sms_over_ims = cfg.sms_over_ims;
-          } // lib.optionalAttrs (cfg.use_mongodb_change_stream != null) {
             use_mongodb_change_stream = cfg.use_mongodb_change_stream;
           };
         };

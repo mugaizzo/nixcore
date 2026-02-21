@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.pcf;
@@ -576,134 +577,134 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".pcf.enable) {
     pcf = {
       generated = let
-        filterNulls = lib.filterAttrs (n: v: v != null);
+        # filterNulls = lib.filterAttrs (n: v: v != null);
 
-        filterNullsRecursive = attrs:
-          lib.pipe attrs [
-            (lib.filterAttrs (n: v: v != null))
-            (lib.mapAttrs (n: v:
-              if builtins.isAttrs v
-              then filterNullsRecursive v
-              else v))
-          ];
+        # filterNullsRecursive = attrs:
+        #   lib.pipe attrs [
+        #     (lib.filterAttrs (n: v: v != null))
+        #     (lib.mapAttrs (n: v:
+        #       if builtins.isAttrs v
+        #       then filterNullsRecursive v
+        #       else v))
+        #   ];
+        #
 
+        # buildPolicy = policy:
+        #   filterNulls {
+        #     supi_range = policy.supi_range;
+        #     plmn_id =
+        #       if policy.plmn_id != null
+        #       then {
+        #         mcc = policy.plmn_id.mcc;
+        #         mnc = policy.plmn_id.mnc;
+        #       }
+        #       else null;
+        #     slice = map (s:
+        #       filterNulls {
+        #         sst = s.sst;
+        #         sd = s.sd;
+        #         default_indicator = s.default_indicator;
+        #         session = map (sess:
+        #           filterNulls {
+        #             name = sess.name;
+        #             type = sess.type;
+        #             ambr =
+        #               if sess.ambr != null
+        #               then {
+        #                 downlink = {
+        #                   value = sess.ambr.downlink.value;
+        #                   unit = sess.ambr.downlink.unit;
+        #                 };
+        #                 uplink = {
+        #                   value = sess.ambr.uplink.value;
+        #                   unit = sess.ambr.uplink.unit;
+        #                 };
+        #               }
+        #               else null;
+        #             qos =
+        #               if sess.qos != null
+        #               then
+        #                 filterNulls {
+        #                   index = sess.qos.index;
+        #                   arp =
+        #                     if sess.qos.arp != null
+        #                     then {
+        #                       priority_level = sess.qos.arp.priority_level;
+        #                       pre_emption_vulnerability = sess.qos.arp.pre_emption_vulnerability;
+        #                       pre_emption_capability = sess.qos.arp.pre_emption_capability;
+        #                     }
+        #                     else null;
+        #                 }
+        #               else null;
+        #             pcc_rule =
+        #               if sess.pcc_rule != null
+        #               then
+        #                 map (rule:
+        #                   filterNulls {
+        #                     qos = filterNulls {
+        #                       index = rule.qos.index;
+        #                       arp =
+        #                         if rule.qos.arp != null
+        #                         then {
+        #                           priority_level = rule.qos.arp.priority_level;
+        #                           pre_emption_vulnerability = rule.qos.arp.pre_emption_vulnerability;
+        #                           pre_emption_capability = rule.qos.arp.pre_emption_capability;
+        #                         }
+        #                         else null;
+        #                       mbr =
+        #                         if rule.qos.mbr != null
+        #                         then {
+        #                           downlink = {
+        #                             value = rule.qos.mbr.downlink.value;
+        #                             unit = rule.qos.mbr.downlink.unit;
+        #                           };
+        #                           uplink = {
+        #                             value = rule.qos.mbr.uplink.value;
+        #                             unit = rule.qos.mbr.uplink.unit;
+        #                           };
+        #                         }
+        #                         else null;
+        #                       gbr =
+        #                         if rule.qos.gbr != null
+        #                         then {
+        #                           downlink = {
+        #                             value = rule.qos.gbr.downlink.value;
+        #                             unit = rule.qos.gbr.downlink.unit;
+        #                           };
+        #                           uplink = {
+        #                             value = rule.qos.gbr.uplink.value;
+        #                             unit = rule.qos.gbr.uplink.unit;
+        #                           };
+        #                         }
+        #                         else null;
+        #                     };
+        #                     flow = rule.flow;
+        #                   }) sess.pcc_rule
+        #               else null;
+        #           }) s.session;
+        #       }) policy.slice;
+        #   };
 
-        buildPolicy = policy:
-          filterNulls {
-            supi_range = policy.supi_range;
-            plmn_id =
-              if policy.plmn_id != null
-              then {
-                mcc = policy.plmn_id.mcc;
-                mnc = policy.plmn_id.mnc;
-              }
-              else null;
-            slice = map (s:
-              filterNulls {
-                sst = s.sst;
-                sd = s.sd;
-                default_indicator = s.default_indicator;
-                session = map (sess:
-                  filterNulls {
-                    name = sess.name;
-                    type = sess.type;
-                    ambr =
-                      if sess.ambr != null
-                      then {
-                        downlink = {
-                          value = sess.ambr.downlink.value;
-                          unit = sess.ambr.downlink.unit;
-                        };
-                        uplink = {
-                          value = sess.ambr.uplink.value;
-                          unit = sess.ambr.uplink.unit;
-                        };
-                      }
-                      else null;
-                    qos =
-                      if sess.qos != null
-                      then
-                        filterNulls {
-                          index = sess.qos.index;
-                          arp =
-                            if sess.qos.arp != null
-                            then {
-                              priority_level = sess.qos.arp.priority_level;
-                              pre_emption_vulnerability = sess.qos.arp.pre_emption_vulnerability;
-                              pre_emption_capability = sess.qos.arp.pre_emption_capability;
-                            }
-                            else null;
-                        }
-                      else null;
-                    pcc_rule =
-                      if sess.pcc_rule != null
-                      then
-                        map (rule:
-                          filterNulls {
-                            qos = filterNulls {
-                              index = rule.qos.index;
-                              arp =
-                                if rule.qos.arp != null
-                                then {
-                                  priority_level = rule.qos.arp.priority_level;
-                                  pre_emption_vulnerability = rule.qos.arp.pre_emption_vulnerability;
-                                  pre_emption_capability = rule.qos.arp.pre_emption_capability;
-                                }
-                                else null;
-                              mbr =
-                                if rule.qos.mbr != null
-                                then {
-                                  downlink = {
-                                    value = rule.qos.mbr.downlink.value;
-                                    unit = rule.qos.mbr.downlink.unit;
-                                  };
-                                  uplink = {
-                                    value = rule.qos.mbr.uplink.value;
-                                    unit = rule.qos.mbr.uplink.unit;
-                                  };
-                                }
-                                else null;
-                              gbr =
-                                if rule.qos.gbr != null
-                                then {
-                                  downlink = {
-                                    value = rule.qos.gbr.downlink.value;
-                                    unit = rule.qos.gbr.downlink.unit;
-                                  };
-                                  uplink = {
-                                    value = rule.qos.gbr.uplink.value;
-                                    unit = rule.qos.gbr.uplink.unit;
-                                  };
-                                }
-                                else null;
-                            };
-                            flow = rule.flow;
-                          }) sess.pcc_rule
-                      else null;
-                  }) s.session;
-              }) policy.slice;
-          };
-
-        clientAttrs =
-          lib.optionalAttrs (cfg.pcf.sbi.client.nrf != null) {
-            nrf = cfg.pcf.sbi.client.nrf;
-          }
-          // lib.optionalAttrs (cfg.pcf.sbi.client.scp != null) {
-            scp = cfg.pcf.sbi.client.scp;
-          }
-          // lib.optionalAttrs (cfg.pcf.sbi.client.delegated != null) {
-            delegated = filterNullsRecursive {
-              nrf = {
-                nfm = cfg.pcf.sbi.client.delegated.nrf.nfm;
-                disc = cfg.pcf.sbi.client.delegated.nrf.disc;
-              };
-              scp = {
-                next = cfg.pcf.sbi.client.delegated.scp.next;
-              };
-            };
-          };
-
-        yamlContent = {
+        # clientAttrs =
+        #   lib.optionalAttrs (cfg.pcf.sbi.client.nrf != null) {
+        #     nrf = cfg.pcf.sbi.client.nrf;
+        #   }
+        #   // lib.optionalAttrs (cfg.pcf.sbi.client.scp != null) {
+        #     scp = cfg.pcf.sbi.client.scp;
+        #   }
+        #   // lib.optionalAttrs (cfg.pcf.sbi.client.delegated != null) {
+        #     delegated = filterNullsRecursive {
+        #       nrf = {
+        #         nfm = cfg.pcf.sbi.client.delegated.nrf.nfm;
+        #         disc = cfg.pcf.sbi.client.delegated.nrf.disc;
+        #       };
+        #       scp = {
+        #         next = cfg.pcf.sbi.client.delegated.scp.next;
+        #       };
+        #     };
+        #   };
+        #
+        yamlContent = fltr.filterNullsRecursive {
           db_uri = cfg.db_uri;
           logger =
             {
@@ -725,24 +726,21 @@ in {
           };
           pcf =
             {
-              sbi =
-                {
-                  server = map filterNulls cfg.pcf.sbi.server;
-                }
-                // lib.optionalAttrs (clientAttrs != {}) {
-                  client = clientAttrs;
+              sbi = {
+                  server = cfg.pcf.sbi.server;
+                  client = cfg.pcf.sbi.client;
                 };
               metrics = {
-                server = map filterNulls cfg.pcf.metrics.server;
+                server = cfg.pcf.metrics.server;
               };
             }
             // lib.optionalAttrs (cfg.pcf.policy != null) {
-              policy = map buildPolicy cfg.pcf.policy;
+              policy = cfg.pcf.policy;
             };
           default = {
             tls = {
-              server = filterNulls cfg.default.tls.server;
-              client = filterNulls cfg.default.tls.client;
+              server =  cfg.default.tls.server;
+              client =  cfg.default.tls.client;
             };
           };
         };

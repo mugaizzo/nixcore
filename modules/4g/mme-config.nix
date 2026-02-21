@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.mme;
@@ -60,11 +61,11 @@ in {
 
     freeDiameter = lib.mkOption {
       type = lib.types.str;
-      default = "@sysconfdir@/etc/freeDiameter/mme.conf";
+      default = "@sysconfdir@/freeDiameter/mme.conf";
       description = ''
         Path to freeDiameter configuration file for MME.
       '';
-      example = "@sysconfdir@/etc/freeDiameter/mme.conf";
+      example = "@sysconfdir@/freeDiameter/mme.conf";
     };
 
     s1ap = {
@@ -143,7 +144,7 @@ in {
               };
             };
           }));
-          default = null;
+          default = [{address = "127.0.0.3";}];
           description = ''
             SGW-C client configuration. MME connects to SGW-C via GTP-C.
           '';
@@ -178,7 +179,7 @@ in {
               };
             };
           }));
-          default = null;
+          default = [{address = "127.0.0.4";}];
           description = ''
             SMF client configuration for interworking with 5G core.
           '';
@@ -644,40 +645,32 @@ in {
   config = lib.mkIf (open5gsCfg."4g".enable && open5gsCfg."4g".mme.enable) {
     mme = {
       generated = let
-        # Helper to clean up null values from attrsets
-        filterNulls = lib.filterAttrs (n: v: v != null);
 
-        yamlContent = {
+        yamlContent = fltr.filterNullsRecursive {
           logger = {
             file = {
               path = cfg.logger.file.path;
             };
-          } // lib.optionalAttrs (cfg.logger.level != null) {
-            level = cfg.logger.level;
-          };
+          } ;
 
           global = {
             max = {
               ue = cfg.global.max.ue;
-            } // lib.optionalAttrs (cfg.global.max.peer != null) {
-              peer = cfg.global.max.peer;
-            };
+            } ;
           };
 
-          mme = filterNulls {
+          mme =  {
             freeDiameter = cfg.freeDiameter;
 
             s1ap = {
-              server = map filterNulls cfg.s1ap.server;
+              server =   cfg.s1ap.server;
             };
 
-            gtpc = {
-              server = map filterNulls cfg.gtpc.server;
-            } // lib.optionalAttrs (cfg.gtpc.client.sgwc != null || cfg.gtpc.client.smf != null || cfg.gtpc.client.sgsn != null) {
-              client = filterNulls {
-                sgwc = lib.optionalAttrs (cfg.gtpc.client.sgwc != null) (map filterNulls cfg.gtpc.client.sgwc);
-                smf = lib.optionalAttrs (cfg.gtpc.client.smf != null) (map filterNulls cfg.gtpc.client.smf);
-                sgsn = lib.optionalAttrs (cfg.gtpc.client.sgsn != null) (map filterNulls cfg.gtpc.client.sgsn);
+            gtpc = { server = cfg.gtpc.server;
+              client =  {
+                sgwc =cfg.gtpc.client.sgwc;
+                smf = cfg.gtpc.client.smf;
+                sgsn =cfg.gtpc.client.sgsn;
               };
             };
 
@@ -696,28 +689,17 @@ in {
             network_name = cfg.network_name;
             mme_name = cfg.mme_name;
 
-            time = lib.optionalAttrs (cfg.time.t3402.value != null || cfg.time.t3412.value != null || cfg.time.t3423.value != null) (
-              filterNulls {
-                t3402 = lib.optionalAttrs (cfg.time.t3402.value != null) {
-                  value = cfg.time.t3402.value;
-                };
-                t3412 = lib.optionalAttrs (cfg.time.t3412.value != null) {
-                  value = cfg.time.t3412.value;
-                };
-                t3423 = lib.optionalAttrs (cfg.time.t3423.value != null) {
-                  value = cfg.time.t3423.value;
-                };
-              }
-            );
-          } // lib.optionalAttrs (cfg.sgsap.client != null) {
+            time =  {
+                t3402 =  cfg.time.t3402.value;
+                t3412 =  cfg.time.t3412.value;
+                t3423 =  cfg.time.t3423.value;
+              };
+
             sgsap = {
-              client = map filterNulls cfg.sgsap.client;
-            };
-          } // lib.optionalAttrs (cfg.access_control != null) {
-            access_control = map filterNulls cfg.access_control;
-          } // lib.optionalAttrs (cfg.hss_map != null) {
-            hss_map = map filterNulls cfg.hss_map;
-          } // lib.optionalAttrs (cfg.relative_capacity != null) {
+              client = cfg.sgsap.client;
+          };  
+            access_control = cfg.access_control;
+            hss_map = cfg.hss_map;
             relative_capacity = cfg.relative_capacity;
           };
         };

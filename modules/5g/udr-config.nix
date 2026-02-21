@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.udr;
@@ -300,78 +301,39 @@ in {
 
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".udr.enable) {
     udr = {
-      generated = 
-        let
-          # Helper to clean up null values from attrsets
-          filterNulls = lib.filterAttrs (n: v: v != null);
+      generated = let
+        yamlContent = fltr.filterNullsRecursive {
+          db_uri = cfg.db_uri;
 
-          yamlContent = filterNulls {
-            db_uri = cfg.db_uri;
-
-            logger =
-              {
-                file = {
-                  path = cfg.logger.file.path;
-                };
-              }
-              // lib.optionalAttrs (cfg.logger.level != null) {
-                level = cfg.logger.level;
-              };
-
-            global = {
-              max =
-                {
-                  ue = cfg.global.max.ue;
-                }
-                // lib.optionalAttrs (cfg.global.max.peer != null) {
-                  peer = cfg.global.max.peer;
-                };
+          logger = {
+            file = {
+              path = cfg.logger.file.path;
             };
-
-            udr = {
-              sbi = {
-                server = map filterNulls cfg.sbi.server;
-                client =
-                  filterNulls {
-                    nrf = cfg.sbi.client.nrf;
-                    scp = cfg.sbi.client.scp;
-                  }
-                  // lib.optionalAttrs (cfg.sbi.client.delegated != null) {
-                    delegated = let
-                      delegated = cfg.sbi.client.delegated;
-                    in
-                      filterNulls {
-                        nrf =
-                          if delegated.nrf != null
-                          then filterNulls delegated.nrf
-                          else null;
-                        scp =
-                          if delegated.scp != null
-                          then filterNulls delegated.scp
-                          else null;
-                      };
-                  };
-              };
-            };
-
-            default =
-              if cfg.default.tls != null
-              then {
-                tls = filterNulls {
-                  server =
-                    if cfg.default.tls.server != null
-                    then filterNulls cfg.default.tls.server
-                    else null;
-                  client =
-                    if cfg.default.tls.client != null
-                    then filterNulls cfg.default.tls.client
-                    else null;
-                };
-              }
-              else null;
+            level = cfg.logger.level;
           };
-        in
-          yamlFormat.generate "udr.yaml" yamlContent;
+
+          global = {
+            max = {
+              ue = cfg.global.max.ue;
+              peer = cfg.global.max.peer;
+            };
+          };
+
+          udr = {
+            sbi = {
+              server = cfg.sbi.server;
+              client = {
+                nrf = cfg.sbi.client.nrf;
+                scp = cfg.sbi.client.scp;
+                delegated = cfg.sbi.client.delegated;
+              };
+            };
+          };
+
+          default = {tls = cfg.default.tls;};
+        };
+      in
+        yamlFormat.generate "udr.yaml" yamlContent;
     };
   };
 }

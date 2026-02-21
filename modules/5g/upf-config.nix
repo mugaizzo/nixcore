@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.upf;
@@ -18,7 +19,7 @@ in {
       file = {
         path = lib.mkOption {
           type = lib.types.str;
-          default = "@localstatedir@/log/open5gs/upf.log";
+          default = "/var/log/open5gs/upf.log";
           description = ''
             Path to the UPF log file.
           '';
@@ -237,38 +238,34 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".upf.enable) {
     upf = {
       generated = let
-        # Helper to clean up null values from attrsets
-        filterNulls = lib.filterAttrs (n: v: v != null);
-
-        yamlContent = {
+        yamlContent = fltr.filterNullsRecursive {
           logger = {
             file = {
               path = cfg.logger.file.path;
             };
-          } // lib.optionalAttrs (cfg.logger.level != null) {
             level = cfg.logger.level;
           };
 
           global = {
             max = {
               ue = cfg.global.max.ue;
-            } // lib.optionalAttrs (cfg.global.max.peer != null) {
               peer = cfg.global.max.peer;
             };
           };
 
           upf = {
             pfcp = {
-              server = map filterNulls cfg.pfcp.server;
-            } // lib.optionalAttrs (cfg.pfcp.client.smf != null) {
-              client.smf = cfg.pfcp.client.smf;
+              server = cfg.pfcp.server;
+              client = {
+                smf = cfg.pfcp.client.smf;
+              };
             };
 
             gtpu = {
-              server = map filterNulls cfg.gtpu.server;
+              server = cfg.gtpu.server;
             };
 
-            session = map filterNulls cfg.session;
+            session = cfg.session;
 
             metrics = {
               server = [

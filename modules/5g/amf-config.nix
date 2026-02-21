@@ -2,6 +2,7 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.amf;
@@ -513,23 +514,24 @@ in {
 
       generated = let
         filterNulls = lib.filterAttrs (n: v: v != null);
-        filterNullsRecursive = val:
-          if lib.isAttrs val
-          then let
-            pruned = lib.filterAttrs (_: v: v != null) (lib.mapAttrs (_: filterNullsRecursive) val);
-          in
-            if pruned == {}
-            then null
-            else pruned
-          else if lib.isList val
-          then let
-            pruned = lib.filter (v: v != null) (map filterNullsRecursive val);
-          in
-            if pruned == []
-            then null
-            else pruned
-          else val;
-        yamlContent = filterNullsRecursive {
+        # filterNullsRecursive = val:
+        #   if lib.isAttrs val
+        #   then let
+        #     pruned = lib.filterAttrs (_: v: v != null) (lib.mapAttrs (_: filterNullsRecursive) val);
+        #   in
+        #     if pruned == {}
+        #     then null
+        #     else pruned
+        #   else if lib.isList val
+        #   then let
+        #     pruned = lib.filter (v: v != null) (map filterNullsRecursive val);
+        #   in
+        #     if pruned == []
+        #     then null
+        #     else pruned
+        #   else val;
+
+        yamlContent = fltr.filterNullsRecursive {
           logger = {
             file = {path = stripNixStore cfg.logger.file.path;};
             level = defaultLogger;

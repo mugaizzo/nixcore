@@ -2,10 +2,20 @@
   lib,
   pkgs,
   config,
+  fltr,
   ...
 }: let
   cfg = config.nrf;
   open5gsCfg = config.open5gs;
+  commonDefaults = open5gsCfg.common;
+  defaultMcc =
+    if commonDefaults.plmn.mcc != null
+    then commonDefaults.plmn.mcc
+    else "999";
+  defaultMnc =
+    if commonDefaults.plmn.mnc != null
+    then commonDefaults.plmn.mnc
+    else "70";
   yamlFormat = pkgs.formats.yaml {};
 in {
   options.nrf = {
@@ -226,37 +236,39 @@ in {
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".nrf.enable) {
     nrf = {
       generated = let
-        # Helper to clean up null values from attrsets
-        filterNulls = lib.filterAttrs (n: v: v != null);
-
-        yamlContent = {
+        yamlContent = fltr.filterNullsRecursive {
           logger = {
             file = {
               path = cfg.logger.file.path;
             };
-          } // lib.optionalAttrs (cfg.logger.level != null) {
             level = cfg.logger.level;
           };
 
           global = {
             max = {
               ue = cfg.global.max.ue;
-            } // lib.optionalAttrs (cfg.global.max.peer != null) {
               peer = cfg.global.max.peer;
             };
           };
 
           nrf = {
-            serving = cfg.serving;
+            serving = [
+              {
+                plmn_id = {
+                  mcc = defaultMcc;
+                  mnc = defaultMnc;
+                };
+              }
+            ];
             sbi = {
-              server = map filterNulls cfg.sbi.server;
+              server = cfg.sbi.server;
             };
           };
-        } // lib.optionalAttrs (cfg.default.tls.server.scheme != null || cfg.default.tls.client.scheme != null) {
+
           default = {
-            tls = filterNulls {
-              server = filterNulls cfg.default.tls.server;
-              client = filterNulls cfg.default.tls.client;
+            tls = {
+              server = cfg.default.tls.server;
+              client = cfg.default.tls.client;
             };
           };
         };
