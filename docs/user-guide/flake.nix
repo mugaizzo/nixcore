@@ -13,47 +13,29 @@
     nixcore,
     ...
   }: let
-    forEachSystem =
-      nixpkgs.lib.genAttrs nixpkgs.lib.systems.flakeExposed;
-  in {
-    packages = forEachSystem (system: let
-      config = {
-        open5gs."5g".enable = true;
-        open5gs."5g".amf.enable = true;
-
-        amf.guami = [
-          {
-            plmn_id = {
-              mcc = "888";
-              mnc = "33";
-            };
-            amf_id = {
-              region = 2;
-              set = 1;
-            };
-          }
-        ];
-
-        amf.tai = [
-          {
-            plmn_id = {
-              mcc = "888";
-              mnc = "33";
-            };
-            tac = 1;
-          }
-        ];
-
-        amf.plmn_support = [
-          {
-            plmn_id = {
-              mcc = "888";
-              mnc = "33";
-            };
-            s_nssai = [{sst = 1;}];
-          }
-        ];
+    config = {
+      open5gs.common.plmn = {
+        mcc = "888";
+        mnc = "33";
       };
+
+      amf.tai.tac = 1;
+
+      amf.plmn_support = {
+        s_nssai = [{sst = 1;}];
+      };
+    };
+
+    systems = [
+      "x86_64-linux"
+      "aarch64-linux"
+      "x86_64-darwin"
+      "aarch64-darwin"
+    ];
+
+    forAllSystems = nixpkgs.lib.genAttrs systems;
+  in {
+    packages = forAllSystems (system: let
       ogs = nixcore.packages.${system}.mkOgsPkg config;
     in {
       inherit ogs;

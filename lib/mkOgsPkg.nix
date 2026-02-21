@@ -16,6 +16,10 @@
       ];
     }).config;
 
+  customSrc = evalCfg.open5gs.package.src;
+
+  basePackage = ogsPkg.packages.${system}.default;
+
   userGenerated = evalCfg.open5gs.generated;
 
   userYaml = pkgs.runCommand "open5gs-configs" {} ''
@@ -27,7 +31,12 @@
     )}
   '';
 in
-  ogsPkg.packages.${system}.default.overrideAttrs (old: {
+  basePackage.overrideAttrs (old: {
+    src =
+      if customSrc != null
+      then customSrc
+      else old.src;
+
     postPatch = ''
       ${old.postPatch or ""}
       mkdir -p configs/open5gs

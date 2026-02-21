@@ -51,6 +51,48 @@ in {
   ];
 
   options.open5gs = {
+    package = {
+      src = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = ''
+          Override the Open5GS source used to build the package.
+          By default, the source pinned in nixcore's flake.lock is used.
+
+          Accepts any Nix path-like value:
+
+          - A local checkout:
+            open5gs.package.src = /home/user/open5gs;
+
+          - A specific tag or commit fetched from GitHub:
+            open5gs.package.src = pkgs.fetchFromGitHub {
+              owner = "open5gs";
+              repo  = "open5gs";
+              rev   = "v2.7.2";
+              hash  = "sha256-...";
+            };
+
+          - A GitLab or any git remote:
+            open5gs.package.src = builtins.fetchGit {
+              url = "https://gitlab.com/myorg/open5gs";
+              ref = "my-feature-branch";
+            };
+
+          When set, this path replaces the default open5gs-src
+          before the build starts. No flake input changes are needed
+          on the consumer side.
+        '';
+        example = lib.literalExpression ''
+          pkgs.fetchFromGitHub {
+            owner = "open5gs";
+            repo  = "open5gs";
+            rev   = "v2.7.2";
+            hash  = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+          }
+        '';
+      };
+    };
+
     generated = lib.mkOption {
       default = {};
       type = lib.types.attrsOf lib.types.path;

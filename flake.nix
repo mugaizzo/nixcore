@@ -86,6 +86,8 @@
             nixos-render-docs
           ];
         };
+
+        formatter = pkgs.nixfmt;
       }
     );
 }

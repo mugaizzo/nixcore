@@ -125,17 +125,13 @@
         "ogsPkg": "ogsPkg"
       },
       "locked": {
-        "lastModified": 1771534933,
-        "narHash": "sha256-Y1N6hmllapEkSSMKhzf0SoZZIneCaAMFwNbQU455tJM=",
-        "ref": "refs/heads/main",
-        "rev": "8ed33f440cc2e7b1de17996999178bf389eb64ce",
-        "revCount": 24,
-        "type": "git",
-        "url": "https://gitlab.flux.utah.edu/nixcore/nixcore.git"
+        "narHash": "sha256-36/TfFQ8cmm1rUClPwvl/SY8Sqh4b6rHFVIVIBadFFs=",
+        "path": "/home/mugahed/Documents/nixcore/",
+        "type": "path"
       },
       "original": {
-        "type": "git",
-        "url": "https://gitlab.flux.utah.edu/nixcore/nixcore.git"
+        "path": "/home/mugahed/Documents/nixcore/",
+        "type": "path"
       }
     },
     "nixpkgs": {

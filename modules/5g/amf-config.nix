@@ -16,10 +16,6 @@
     if commonDefaults.plmn.mnc != null
     then commonDefaults.plmn.mnc
     else "70";
-  defaultLogger =
-    if commonDefaults.logger.level != null
-    then commonDefaults.logger.level
-    else null;
   yamlFormat = pkgs.formats.yaml {};
   stripNixStore = path:
     if lib.hasPrefix "/nix/store/" path
@@ -230,7 +226,7 @@ in {
     };
 
     guami = lib.mkOption {
-      type = lib.types.listOf (lib.types.submodule {
+      type = lib.types.submodule {
         options = {
           plmn_id = lib.mkOption {
             type = lib.types.submodule {
@@ -267,24 +263,22 @@ in {
             description = "AMF ID";
           };
         };
-      });
-      default = [
-        {
-          plmn_id = {
-            mcc = "999";
-            mnc = "70";
-          };
-          amf_id = {
-            region = 2;
-            set = 1;
-          };
-        }
-      ];
+      };
+      default = {
+        plmn_id = {
+          mcc = "999";
+          mnc = "70";
+        };
+        amf_id = {
+          region = 2;
+          set = 1;
+        };
+      };
       description = "GUAMI configuration.";
     };
 
     tai = lib.mkOption {
-      type = lib.types.listOf (lib.types.submodule {
+      type = lib.types.submodule {
         options = {
           plmn_id = lib.mkOption {
             type = lib.types.submodule {
@@ -309,16 +303,14 @@ in {
             example = 1;
           };
         };
-      });
-      default = [
-        {
-          plmn_id = {
-            mcc = "999";
-            mnc = "70";
-          };
-          tac = 1;
-        }
-      ];
+      };
+      default = {
+        plmn_id = {
+          mcc = "999";
+          mnc = "70";
+        };
+        tac = 1;
+      };
       description = "TAI configuration.";
     };
 
@@ -358,7 +350,7 @@ in {
     };
 
     plmn_support = lib.mkOption {
-      type = lib.types.listOf (lib.types.submodule {
+      type = lib.types.submodule {
         options = {
           plmn_id = lib.mkOption {
             type = lib.types.submodule {
@@ -381,7 +373,7 @@ in {
             type = lib.types.listOf (lib.types.submodule {
               options = {
                 sst = lib.mkOption {
-                  type = lib.types.int;
+                  type = lib.types.nullOr lib.types.int;
                   description = "Slice/Service Type";
                   example = 1;
                 };
@@ -396,16 +388,14 @@ in {
             description = "Supported S-NSSAI list";
           };
         };
-      });
-      default = [
-        {
-          plmn_id = {
-            mcc = "999";
-            mnc = "70";
-          };
-          s_nssai = [{sst = 1;}];
-        }
-      ];
+      };
+      default = {
+        plmn_id = {
+          mcc = "999";
+          mnc = "70";
+        };
+        s_nssai = [{sst = 1;}];
+      };
       description = "PLMN support configuration.";
     };
 
@@ -479,62 +469,38 @@ in {
 
   config = lib.mkIf (open5gsCfg."5g".enable && open5gsCfg."5g".amf.enable) {
     amf = {
-      guami = lib.mkDefault [
-        {
-          plmn_id = {
-            mcc = defaultMcc;
-            mnc = defaultMnc;
-          };
-          amf_id = {
-            region = 2;
-            set = 1;
-          };
-        }
-      ];
+      guami = lib.mkDefault {
+        plmn_id = {
+          mcc = defaultMcc;
+          mnc = defaultMnc;
+        };
+        amf_id = {
+          region = 2;
+          set = 1;
+        };
+      };
 
-      tai = lib.mkDefault [
-        {
-          plmn_id = {
-            mcc = defaultMcc;
-            mnc = defaultMnc;
-          };
-          tac = 1;
-        }
-      ];
+      tai = lib.mkDefault {
+        plmn_id = {
+          mcc = defaultMcc;
+          mnc = defaultMnc;
+        };
+        tac = 1;
+      };
 
-      plmn_support = lib.mkDefault [
-        {
-          plmn_id = {
-            mcc = defaultMcc;
-            mnc = defaultMnc;
-          };
-          s_nssai = [{sst = 1;}];
-        }
-      ];
+      plmn_support = lib.mkDefault {
+        plmn_id = {
+          mcc = defaultMcc;
+          mnc = defaultMnc;
+        };
+        s_nssai = [{sst = 1;}];
+      };
 
       generated = let
-        filterNulls = lib.filterAttrs (n: v: v != null);
-        # filterNullsRecursive = val:
-        #   if lib.isAttrs val
-        #   then let
-        #     pruned = lib.filterAttrs (_: v: v != null) (lib.mapAttrs (_: filterNullsRecursive) val);
-        #   in
-        #     if pruned == {}
-        #     then null
-        #     else pruned
-        #   else if lib.isList val
-        #   then let
-        #     pruned = lib.filter (v: v != null) (map filterNullsRecursive val);
-        #   in
-        #     if pruned == []
-        #     then null
-        #     else pruned
-        #   else val;
-
         yamlContent = fltr.filterNullsRecursive {
           logger = {
             file = {path = stripNixStore cfg.logger.file.path;};
-            level = defaultLogger;
+            level = cfg.logger.level;
           };
 
           global = {
@@ -562,11 +528,32 @@ in {
               server = cfg.metrics.server;
             };
 
-            guami = cfg.guami;
+            guami = {
+              plmn_id = {
+                mcc = defaultMcc;
+                mnc = defaultMnc;
+              };
+              amf_id = {
+                region = 2;
+                set = 1;
+              };
+            };
 
-            tai = cfg.tai;
+            tai = {
+              plmn_id = {
+                mcc = defaultMcc;
+                mnc = defaultMnc;
+              };
+              tac = 1;
+            };
 
-            plmn_support = cfg.plmn_support;
+            plmn_support = {
+              plmn_id = {
+                mcc = defaultMcc;
+                mnc = defaultMnc;
+              };
+              s_nssai = [{sst = 1;}];
+            };
 
             access_control = cfg.access_control;
 

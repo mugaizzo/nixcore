@@ -7,6 +7,15 @@
 }: let
   cfg = config.mme;
   open5gsCfg = config.open5gs;
+  commonDefaults = open5gsCfg.common;
+  defaultMcc =
+    if commonDefaults.plmn.mcc != null
+    then commonDefaults.plmn.mcc
+    else "999";
+  defaultMnc =
+    if commonDefaults.plmn.mnc != null
+    then commonDefaults.plmn.mnc
+    else "70";
   yamlFormat = pkgs.formats.yaml {};
 in {
   options.mme = {
@@ -387,7 +396,7 @@ in {
     };
 
     gummei = lib.mkOption {
-      type = lib.types.listOf (lib.types.submodule {
+      type = lib.types.submodule {
         options = {
           plmn_id = lib.mkOption {
             type = lib.types.either (lib.types.submodule {
@@ -430,24 +439,22 @@ in {
             example = 1;
           };
         };
-      });
-      default = [
-        {
+      };
+      default = {
           plmn_id = {
             mcc = 999;
             mnc = 70;
           };
           mme_gid = 2;
           mme_code = 1;
-        }
-      ];
+        } ;
       description = ''
         Globally Unique MME Identity (GUMMEI) configuration.
       '';
     };
 
     tai = lib.mkOption {
-      type = lib.types.listOf (lib.types.submodule {
+      type = lib.types.submodule {
         options = {
           plmn_id = lib.mkOption {
             type = lib.types.submodule {
@@ -472,16 +479,14 @@ in {
             example = 1;
           };
         };
-      });
-      default = [
-        {
+      };
+      default = {
           plmn_id = {
             mcc = 999;
             mnc = 70;
           };
           tac = 1;
-        }
-      ];
+        } ;
       description = ''
         Tracking Area Identity (TAI) configuration.
       '';
@@ -678,8 +683,22 @@ in {
               server = cfg.metrics.server;
             };
 
-            gummei = cfg.gummei;
-            tai = cfg.tai;
+            gummei = {
+          plmn_id = {
+            mcc = defaultMcc;
+            mnc = defaultMnc;
+          };
+          mme_gid = 2;
+          mme_code = 1;
+        } ;
+
+            tai = {
+          plmn_id = {
+                mcc = defaultMcc;
+            mnc = defaultMnc;
+          };
+          tac = 1;
+        } ;
 
             security = {
               integrity_order = cfg.security.integrity_order;
