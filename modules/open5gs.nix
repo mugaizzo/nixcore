@@ -53,7 +53,7 @@ in {
   options.open5gs = {
     package = {
       src = lib.mkOption {
-        type = lib.types.nullOr lib.types.str;
+        type = lib.types.nullOr (lib.types.either lib.types.path lib.types.attrs);
         default = null;
         description = ''
           Override the Open5GS source used to build the package.
@@ -64,23 +64,27 @@ in {
           - A local checkout:
             open5gs.package.src = /home/user/open5gs;
 
-          - A specific tag or commit fetched from GitHub:
+          - A specific tag or commit fetched from GitHub (recommended):
             open5gs.package.src = pkgs.fetchFromGitHub {
-              owner = "open5gs";
+              owner = "myorg";
               repo  = "open5gs";
-              rev   = "v2.7.2";
-              hash  = "sha256-...";
+              rev   = "v2.7.2";        # tag or full commit hash
+              hash  = "sha256-...";    # run with hash="" to get the correct value
             };
 
-          - A GitLab or any git remote:
+          - A git remote (pure eval requires a locked rev):
             open5gs.package.src = builtins.fetchGit {
               url = "https://gitlab.com/myorg/open5gs";
               ref = "my-feature-branch";
+              rev = "abc123...";       # full commit hash, required in pure eval
             };
 
           When set, this path replaces the default open5gs-src
           before the build starts. No flake input changes are needed
           on the consumer side.
+
+          To find the correct hash:
+            nix flake prefetch "github:myorg/open5gs/my-branch"
         '';
         example = lib.literalExpression ''
           pkgs.fetchFromGitHub {

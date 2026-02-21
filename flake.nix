@@ -75,6 +75,9 @@
           inherit mkOgsPkg;
           ogsPkg = mkOgsPkg {};
 
+          mongodb = pkgs.mongodb;
+          mongosh = pkgs.mongosh;
+
           # All yaml configs
           all-yaml = allYaml;
         };
