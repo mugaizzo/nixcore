@@ -131,11 +131,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1767379071,
-        "narHash": "sha256-EgE0pxsrW9jp9YFMkHL9JMXxcqi/OoumPJYwf+Okucw=",
+        "lastModified": 1771369470,
+        "narHash": "sha256-0NBlEBKkN3lufyvFegY4TYv5mCNHbi5OmBDrzihbBMQ=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "fb7944c166a3b630f177938e478f0378e64ce108",
+        "rev": "0182a361324364ae3f436a63005877674cf45efb",
         "type": "github"
       },
       "original": {
@@ -178,11 +178,11 @@
       },
       "locked": {
         "dir": "open5gs",
-        "lastModified": 1769099356,
-        "narHash": "sha256-CPUaB/TLhD+imrIOFbez4Bx2zV7x9frLPwR3mQBc58M=",
+        "lastModified": 1771883076,
+        "narHash": "sha256-2DXd78hevS8gj/rNUr6p6oOOp5DsQDrK9nA78cVZxq0=",
         "ref": "refs/heads/main",
-        "rev": "23bd664e6176a01900639b8a81af2f8936f04154",
-        "revCount": 6,
+        "rev": "40d23bc7bb68d8020f0a6b0b3b0a864311de93d4",
+        "revCount": 7,
         "type": "git",
         "url": "https://gitlab.flux.utah.edu/nixcore/nixcore_pkgs.git"
       },
@@ -195,11 +195,11 @@
     "open5gs-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1767405097,
-        "narHash": "sha256-smkuiGv7WZHidJlonq7nZ8TriAXXRJldKAQy9G89l5o=",
+        "lastModified": 1770971150,
+        "narHash": "sha256-sgvus/cuJZ/zU8phpGPAV8OPJEEf7vv/N0Mt+FiEbNg=",
         "owner": "open5gs",
         "repo": "open5gs",
-        "rev": "86754401587b540a633c7b91382a1ecaf53457c3",
+        "rev": "ab5b4c09581837d77044666cbae3bd61b62d7497",
         "type": "github"
       },
       "original": {
