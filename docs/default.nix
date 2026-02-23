@@ -52,7 +52,7 @@
             decl:
               if lib.hasPrefix rootPath (toString decl)
               then {
-                url = "https://gitlab.flux.utah.edu/nixcore/nixcore_doc/-/blob/main/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}";
+                url = "https://gitlab.flux.utah.edu/nixcore/nixcore/-/blob/main/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}";
                 name = "<open5gs-config/${lib.removePrefix "/" (lib.removePrefix rootPath (toString decl))}>";
               }
               else decl
@@ -158,92 +158,92 @@ in
         {
           name = "SMF Options";
           optionsJSON = smfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "UPF Options";
           optionsJSON = upfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "UDR Options";
           optionsJSON = udrDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "UDM Options";
           optionsJSON = udmDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "AUSF Options";
           optionsJSON = ausfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "BSF Options";
           optionsJSON = bsfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "HSS Options";
           optionsJSON = hssDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "NRF Options";
           optionsJSON = nrfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "AMF Options";
           optionsJSON = amfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "NSSF Options";
           optionsJSON = nssfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "PCF Options";
           optionsJSON = pcfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "PCRF Options";
           optionsJSON = pcrfDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "SCP Options";
           optionsJSON = scpDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "SEPP1 Options";
           optionsJSON = sepp1Docs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "SEPP2 Options";
           optionsJSON = sepp2Docs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "MME Options";
           optionsJSON = mmeDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "SGWC Options";
           optionsJSON = sgwcDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
         {
           name = "SGWU Options";
           optionsJSON = sgwuDocs.options-json + "/share/doc/nixos/options.json";
-          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore_doc/";
+          urlPrefix = "https://nixcore.pages.flux.utah.edu/nixcore/";
         }
       ];
     };
