@@ -42,4 +42,9 @@ in
       mkdir -p configs/open5gs
       cp -r ${userYaml}/. configs/open5gs/
     '';
+
+    postInstall = ''
+      ${old.postInstall or ""}
+      cp -r $out/etc/open5gs/sepp1.yaml  $out/etc/open5gs/sepp.yaml 
+    '';
   })
