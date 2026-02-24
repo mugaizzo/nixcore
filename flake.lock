@@ -3,17 +3,17 @@
     "diameter": {
       "flake": false,
       "locked": {
-        "lastModified": 1617236587,
-        "narHash": "sha256-rk46P8HsWUUgpUSc6dHAOQgdUNbi9E/wSNUqwlZNBoY=",
+        "lastModified": 1748682132,
+        "narHash": "sha256-S8jL+9rW9RDwQc7NU8MOzMe9/iRbshWa2QLqXoiV85Q=",
         "owner": "open5gs",
         "repo": "freeDiameter",
-        "rev": "089e7cfa4c7947563ded23c2a6e6661aa5ac6fc7",
+        "rev": "13f5a5996b5fa1a46ed780635c7fc6fcd09b4290",
         "type": "github"
       },
       "original": {
         "owner": "open5gs",
-        "ref": "open5gs",
         "repo": "freeDiameter",
+        "rev": "13f5a5996b5fa1a46ed780635c7fc6fcd09b4290",
         "type": "github"
       }
     },
@@ -100,26 +100,27 @@
     "libtinsSrc": {
       "flake": false,
       "locked": {
-        "lastModified": 1711896402,
-        "narHash": "sha256-Mn4zjPnwLd0ecCzQP+HhuFuniiXWsZU8S+zy+ffUP28=",
+        "lastModified": 1622292857,
+        "narHash": "sha256-q++F1bvf739P82VpUf4TUygHjhYwOsaQzStJv8PN2Hc=",
         "owner": "open5gs",
         "repo": "libtins",
-        "rev": "fe221866238282057478b3c15e985dd12c8f49ef",
+        "rev": "fb152ba63bd8d7d024d5f86e5fbd24a4cb3dd93d",
         "type": "github"
       },
       "original": {
         "owner": "open5gs",
         "repo": "libtins",
+        "rev": "fb152ba63bd8d7d024d5f86e5fbd24a4cb3dd93d",
         "type": "github"
       }
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1771369470,
-        "narHash": "sha256-0NBlEBKkN3lufyvFegY4TYv5mCNHbi5OmBDrzihbBMQ=",
+        "lastModified": 1771848320,
+        "narHash": "sha256-0MAd+0mun3K/Ns8JATeHT1sX28faLII5hVLq0L3BdZU=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "0182a361324364ae3f436a63005877674cf45efb",
+        "rev": "2fc6539b481e1d2569f25f8799236694180c0993",
         "type": "github"
       },
       "original": {
@@ -131,11 +132,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1771369470,
-        "narHash": "sha256-0NBlEBKkN3lufyvFegY4TYv5mCNHbi5OmBDrzihbBMQ=",
+        "lastModified": 1771848320,
+        "narHash": "sha256-0MAd+0mun3K/Ns8JATeHT1sX28faLII5hVLq0L3BdZU=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0182a361324364ae3f436a63005877674cf45efb",
+        "rev": "2fc6539b481e1d2569f25f8799236694180c0993",
         "type": "github"
       },
       "original": {
@@ -178,11 +179,11 @@
       },
       "locked": {
         "dir": "open5gs",
-        "lastModified": 1771883076,
-        "narHash": "sha256-2DXd78hevS8gj/rNUr6p6oOOp5DsQDrK9nA78cVZxq0=",
+        "lastModified": 1771974641,
+        "narHash": "sha256-WplnM72o+KYVEI6OfxY0ov28G9vfzSaalSKX3CUGmwc=",
         "ref": "refs/heads/main",
-        "rev": "40d23bc7bb68d8020f0a6b0b3b0a864311de93d4",
-        "revCount": 7,
+        "rev": "0608783d136016e3fd849b82183529831e33b900",
+        "revCount": 8,
         "type": "git",
         "url": "https://gitlab.flux.utah.edu/nixcore/nixcore_pkgs.git"
       },
@@ -195,15 +196,16 @@
     "open5gs-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1770971150,
-        "narHash": "sha256-sgvus/cuJZ/zU8phpGPAV8OPJEEf7vv/N0Mt+FiEbNg=",
+        "lastModified": 1752888761,
+        "narHash": "sha256-2k+S+OXfdskJPtDUFSxb/+2UZcUiOZzRSSGgsEJWolc=",
         "owner": "open5gs",
         "repo": "open5gs",
-        "rev": "ab5b4c09581837d77044666cbae3bd61b62d7497",
+        "rev": "d9d3abdd480be96fac3bc8a997e83446648763ca",
         "type": "github"
       },
       "original": {
         "owner": "open5gs",
+        "ref": "v2.7.6",
         "repo": "open5gs",
         "type": "github"
       }
@@ -220,8 +222,8 @@
       },
       "original": {
         "owner": "open5gs",
-        "ref": "open5gs",
         "repo": "prometheus-client-c",
+        "rev": "a58ba25bf87a9b1b7c6be4e6f4c62047d620f402",
         "type": "github"
       }
     },
