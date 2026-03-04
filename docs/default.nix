@@ -155,6 +155,199 @@
   # All forms from options-form.nix
   optionsForms = optionsFormLib // {};
 
+  # Combined NF specs for coreBuilder
+  coreBuilderNFSpecs = optionsFormLib.mkCoreBuilderScript [
+    {
+      name = "AMF";
+      rootAttr = "amf";
+      formArgs = {
+        modulePath = ../modules/5g/amf-config.nix;
+        optionPath = ["amf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "AMF options";
+      };
+    }
+    {
+      name = "SMF";
+      rootAttr = "smf";
+      formArgs = {
+        modulePath = ../modules/5g/smf-config.nix;
+        optionPath = ["smf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "SMF options";
+      };
+    }
+    {
+      name = "UPF";
+      rootAttr = "upf";
+      formArgs = {
+        modulePath = ../modules/5g/upf-config.nix;
+        optionPath = ["upf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "UPF options";
+      };
+    }
+    {
+      name = "NRF";
+      rootAttr = "nrf";
+      formArgs = {
+        modulePath = ../modules/5g/nrf-config.nix;
+        optionPath = ["nrf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "NRF options";
+      };
+    }
+    {
+      name = "SCP";
+      rootAttr = "scp";
+      formArgs = {
+        modulePath = ../modules/5g/scp-config.nix;
+        optionPath = ["scp"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "SCP options";
+      };
+    }
+    {
+      name = "SEPP";
+      rootAttr = "sepp1";
+      formArgs = {
+        modulePath = ../modules/5g/sepp1-config.nix;
+        optionPath = ["sepp1"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "SEPP options";
+      };
+    }
+    {
+      name = "AUSF";
+      rootAttr = "ausf";
+      formArgs = {
+        modulePath = ../modules/5g/ausf-config.nix;
+        optionPath = ["ausf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "AUSF options";
+      };
+    }
+    {
+      name = "UDM";
+      rootAttr = "udm";
+      formArgs = {
+        modulePath = ../modules/5g/udm-config.nix;
+        optionPath = ["udm"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "UDM options";
+      };
+    }
+    {
+      name = "UDR";
+      rootAttr = "udr";
+      formArgs = {
+        modulePath = ../modules/5g/udr-config.nix;
+        optionPath = ["udr"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "UDR options";
+      };
+    }
+    {
+      name = "PCF";
+      rootAttr = "pcf";
+      formArgs = {
+        modulePath = ../modules/5g/pcf-config.nix;
+        optionPath = ["pcf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "PCF options";
+      };
+    }
+    {
+      name = "NSSF";
+      rootAttr = "nssf";
+      formArgs = {
+        modulePath = ../modules/5g/nssf-config.nix;
+        optionPath = ["nssf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "NSSF options";
+      };
+    }
+    {
+      name = "BSF";
+      rootAttr = "bsf";
+      formArgs = {
+        modulePath = ../modules/5g/bsf-config.nix;
+        optionPath = ["bsf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "BSF options";
+      };
+    }
+    {
+      name = "MME";
+      rootAttr = "mme";
+      formArgs = {
+        modulePath = ../modules/4g/mme-config.nix;
+        optionPath = ["mme"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "MME options";
+      };
+    }
+    {
+      name = "HSS";
+      rootAttr = "hss";
+      formArgs = {
+        modulePath = ../modules/4g/hss-config.nix;
+        optionPath = ["hss"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "HSS options";
+      };
+    }
+    {
+      name = "SGWC";
+      rootAttr = "sgwc";
+      formArgs = {
+        modulePath = ../modules/4g/sgwc-config.nix;
+        optionPath = ["sgwc"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "SGWC options";
+      };
+    }
+    {
+      name = "SGWU";
+      rootAttr = "sgwu";
+      formArgs = {
+        modulePath = ../modules/4g/sgwu-config.nix;
+        optionPath = ["sgwu"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "SGWU options";
+      };
+    }
+    {
+      name = "PGWC";
+      rootAttr = "smf";
+      formArgs = {
+        modulePath = ../modules/5g/smf-config.nix;
+        optionPath = ["smf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "PGWC options";
+      };
+    }
+    {
+      name = "PGWU";
+      rootAttr = "upf";
+      formArgs = {
+        modulePath = ../modules/5g/upf-config.nix;
+        optionPath = ["upf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "PGWU options";
+      };
+    }
+    {
+      name = "PCRF";
+      rootAttr = "pcrf";
+      formArgs = {
+        modulePath = ../modules/5g/pcrf-config.nix;
+        optionPath = ["pcrf"];
+        extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+        title = "PCRF options";
+      };
+    }
+  ];
 in
   lib.fix (self: {
     # Multi-scope search
@@ -394,6 +587,10 @@ in
         # Add nixCore flake bulder
         mkdir -p coreBuilder
         cp -r $src/coreBuilder/* $out/coreBuilder/
+
+        # Inject NF specs for coreBuilder Build Core forms
+        cp ${coreBuilderNFSpecs} $out/coreBuilder/nf-specs.js
+
         mkdir -p $out/coreBuilder/open5gs/{smf,upf,udr,udm,ausf,bsf,nrf,amf,nssf,pcf,pcrf,scp,sepp1,sepp2,hss,mme,sgwc,sgwu}
 
         cp -r ${optionsForms.smfForm}/* $out/coreBuilder/open5gs/smf/

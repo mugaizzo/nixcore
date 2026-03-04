@@ -2,7 +2,8 @@
   pkgs ? import <nixpkgs> {},
   lib ? pkgs.lib,
 }: let
-  mkOptionsForm = {
+  # ── Layer 1: pure data extraction ─────────────────────────────────────────
+  mkFormSpec = {
     modulePath,
     optionPath,
     extraArgs ? {},
@@ -97,10 +98,18 @@
       (as: !(isOption as))
       (path: opt: sanitize opt)
       (lib.filterAttrsRecursive (name: _: name != "_module" && name != "generated") rawOptions);
-
+  in {
+    inherit title;
     rootAttr = builtins.concatStringsSep "." optionPath;
-
     jsonSpec = builtins.toJSON tree;
+  };
+
+  # ── Layer 2: webpage builder ───────────────────────────────────────────────
+  mkWebPage = {
+    formSpec,
+    description ? "Open5GS YAML generator",
+  }: let
+    inherit (formSpec) title rootAttr jsonSpec;
 
     css =
       # css
@@ -414,7 +423,7 @@
             }
             #fab {
               position: sticky;
-              top: 50vh; //1.5rem;
+              top: 50vh;
               align-self: flex-start;
               background: var(--btn-bg);
               color: var(--btn-text);
@@ -493,6 +502,15 @@
                   });
                 }
               } catch(_) {}
+
+              // Sync theme changes from other tabs/pages
+              window.addEventListener("storage", (e) => {
+                if (e.key !== "nix-form-theme" || !e.newValue) return;
+                root.dataset.theme = e.newValue;
+                document.querySelectorAll(".theme-btn").forEach(b => {
+                  b.classList.toggle("active", b.dataset.t === e.newValue);
+                });
+              });
 
               // Copy button
               document.getElementById("copy").addEventListener("click", () => {
@@ -705,12 +723,10 @@
           return '"' + String(val).replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"';
         }
 
-        document.getElementById("submit").addEventListener("click", (e) => {
-          e.preventDefault();
-          const values = collect(spec);
-          output.value = `
+        function generateFlake(values) {
+          return `
             {
-              description = "Open5GS AMF YAML generator";
+              description = "${description}";
               inputs = {
                 nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
                 nixcore = {
@@ -726,10 +742,8 @@
               }: let
                 config = {
                      `
-            +
-            "${rootAttr} = " + toNix(values, 1) + ";\n"
-             +
-            `   };
+            + "${rootAttr} = " + toNix(values, 1) + ";\n"
+            + `   };
 
                 systems = [
                   "x86_64-linux"
@@ -747,53 +761,17 @@
                   default = ogs;
                 });
               };
-            }`
+            }`;
+        }
+
+        document.getElementById("submit").addEventListener("click", (e) => {
+          e.preventDefault();
+          output.value = generateFlake(collect(spec));
         });
 
         document.getElementById("fab").addEventListener("click", (e) => {
           e.preventDefault();
-          const values = collect(spec);
-          output.value = `
-            {
-              description = "Open5GS AMF YAML generator";
-              inputs = {
-                nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-                nixcore = {
-                  url = "git+https://gitlab.flux.utah.edu/nixcore/nixcore.git";
-                  inputs.nixpkgs.follows = "nixpkgs";
-                };
-              };
-
-              outputs = {
-                nixpkgs,
-                nixcore,
-                ...
-              }: let
-                config = {
-                     `
-            +
-            "${rootAttr} = " + toNix(values, 1) + ";\n"
-             +
-            `   };
-
-                systems = [
-                  "x86_64-linux"
-                  "aarch64-linux"
-                  "x86_64-darwin"
-                  "aarch64-darwin"
-                ];
-
-                forAllSystems = nixpkgs.lib.genAttrs systems;
-              in {
-                packages = forAllSystems (system: let
-                  ogs = nixcore.packages.$\{system\}.mkOgsPkg config;
-                in {
-                  inherit ogs;
-                  default = ogs;
-                });
-              };
-            }`
-
+          output.value = generateFlake(collect(spec));
           document.getElementById("output").scrollIntoView({ behavior: "smooth" });
         });
       '';
@@ -853,8 +831,48 @@
         path = pkgs.writeText "script.js" js;
       }
     ];
+
+  # ── Layer 3: convenience combinator (backward-compatible) ─────────────────
+  mkOptionsForm = args:
+    mkWebPage {
+      formSpec = mkFormSpec args;
+    };
+
+  # ── Layer 4: Build Core combined specs for coreBuilder ────────────────────
+  # Returns a single JSON object mapping NF name (lowercase) -> { rootAttr, spec }
+  mkCoreBuilderSpecs = nfList:
+    builtins.toJSON (
+      builtins.listToAttrs (
+        map (nf: {
+          name = nf.name;
+          value = {
+            rootAttr = nf.rootAttr;
+            spec = builtins.fromJSON (mkFormSpec nf.formArgs).jsonSpec;
+          };
+        })
+        nfList
+      )
+    );
+  # nfList: list of { name :: string, rootAttr :: string, formArgs :: mkFormSpec-args }
+  mkCoreBuilderScript = nfList: let
+    specsJson = builtins.toJSON (
+      builtins.listToAttrs (
+        map (nf: {
+          name = nf.name;
+          value = {
+            rootAttr = nf.rootAttr;
+            spec = builtins.fromJSON (mkFormSpec nf.formArgs).jsonSpec;
+          };
+        })
+        nfList
+      )
+    );
+  in
+    pkgs.writeText "nf-specs.js" ''
+      window.NF_SPECS = ${specsJson};
+    '';
 in {
-  inherit mkOptionsForm;
+  inherit mkFormSpec mkWebPage mkOptionsForm mkCoreBuilderScript;
 
   hssForm = mkOptionsForm {
     modulePath = ../modules/4g/hss-config.nix;
@@ -911,74 +929,74 @@ in {
     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
     title = "NRF options";
   };
- 
-   pcfForm = mkOptionsForm {
-     modulePath = ../modules/5g/pcf-config.nix;
-     optionPath = ["pcf"];
-     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
-     title = "PCF options";
-   };
- 
-   scpForm = mkOptionsForm {
-     modulePath = ../modules/5g/scp-config.nix;
-     optionPath = ["scp"];
-     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
-     title = "SCP options";
-   };
- 
-   smfForm = mkOptionsForm {
-     modulePath = ../modules/5g/smf-config.nix;
-     optionPath = ["smf"];
-     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
-     title = "SMF options";
-   };
- 
-   udmForm = mkOptionsForm {
-     modulePath = ../modules/5g/udm-config.nix;
-     optionPath = ["udm"];
-     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
-     title = "UDM options";
-   };
- 
-   udrForm = mkOptionsForm {
-     modulePath = ../modules/5g/udr-config.nix;
-     optionPath = ["udr"];
-     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
-     title = "UDR options";
-   };
- 
-   upfForm = mkOptionsForm {
-     modulePath = ../modules/5g/upf-config.nix;
-     optionPath = ["upf"];
-     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
-     title = "UPF options";
-   };
 
-   nssfForm = mkOptionsForm {
-     modulePath = ../modules/5g/nssf-config.nix;
-     optionPath = ["nssf"];
-     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
-     title = "NSSF options";
-   };
+  pcfForm = mkOptionsForm {
+    modulePath = ../modules/5g/pcf-config.nix;
+    optionPath = ["pcf"];
+    extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+    title = "PCF options";
+  };
 
-   pcrfForm = mkOptionsForm {
-     modulePath = ../modules/5g/pcrf-config.nix;
-     optionPath = ["pcrf"];
-     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
-     title = "PCRF options";
-   };
+  scpForm = mkOptionsForm {
+    modulePath = ../modules/5g/scp-config.nix;
+    optionPath = ["scp"];
+    extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+    title = "SCP options";
+  };
 
-   sepp1Form = mkOptionsForm {
-     modulePath = ../modules/5g/sepp1-config.nix;
-     optionPath = ["sepp1"];
-     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
-     title = "SEPP1 options";
-   };
+  smfForm = mkOptionsForm {
+    modulePath = ../modules/5g/smf-config.nix;
+    optionPath = ["smf"];
+    extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+    title = "SMF options";
+  };
 
-   sepp2Form = mkOptionsForm {
-     modulePath = ../modules/5g/sepp2-config.nix;
-     optionPath = ["sepp2"];
-     extraArgs = {fltr = {filterNullsRecursive = x: x;};};
-     title = "SEPP2 options";
-   };
+  udmForm = mkOptionsForm {
+    modulePath = ../modules/5g/udm-config.nix;
+    optionPath = ["udm"];
+    extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+    title = "UDM options";
+  };
+
+  udrForm = mkOptionsForm {
+    modulePath = ../modules/5g/udr-config.nix;
+    optionPath = ["udr"];
+    extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+    title = "UDR options";
+  };
+
+  upfForm = mkOptionsForm {
+    modulePath = ../modules/5g/upf-config.nix;
+    optionPath = ["upf"];
+    extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+    title = "UPF options";
+  };
+
+  nssfForm = mkOptionsForm {
+    modulePath = ../modules/5g/nssf-config.nix;
+    optionPath = ["nssf"];
+    extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+    title = "NSSF options";
+  };
+
+  pcrfForm = mkOptionsForm {
+    modulePath = ../modules/5g/pcrf-config.nix;
+    optionPath = ["pcrf"];
+    extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+    title = "PCRF options";
+  };
+
+  sepp1Form = mkOptionsForm {
+    modulePath = ../modules/5g/sepp1-config.nix;
+    optionPath = ["sepp1"];
+    extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+    title = "SEPP1 options";
+  };
+
+  sepp2Form = mkOptionsForm {
+    modulePath = ../modules/5g/sepp2-config.nix;
+    optionPath = ["sepp2"];
+    extraArgs = {fltr = {filterNullsRecursive = x: x;};};
+    title = "SEPP2 options";
+  };
 }

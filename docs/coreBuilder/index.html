@@ -99,14 +99,62 @@
       <button class="back-btn" onclick="goBack('panel-open5gs', ['Home', 'Open5GS'])">
         ← Back
       </button>
-      <p class="section-title">Build Core — Coming Soon</p>
-      <div class="coming-soon show">
-        <strong>Coming Soon</strong> — Full core deployment configuration is
-        not yet available.
+      <p class="section-title">Build Core — Configure Network Functions</p>
+      <p class="build-core-hint">Click a network function to configure it. Use <strong>Skip</strong> to omit it from the build.</p>
+      <div class="core-nf-flow" id="core-nf-flow"></div>
+      <div class="reset-bar">
+        <button class="reset-btn" onclick="resetBuildCore()">↺ Reset All</button>
+      </div>
+      <div class="reset-warning" id="reset-warning">
+        <strong>⚠ Warning:</strong> This will remove all configuration and skip state for every network function. This cannot be undone.
+        <div class="reset-warning-actions">
+          <button class="reset-confirm-btn" onclick="confirmResetBuildCore()">Yes, Reset Everything</button>
+          <button class="reset-cancel-btn" onclick="cancelResetBuildCore()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Generate / Copy / Download for Build Core -->
+      <div class="core-output-section">
+        <div class="core-generate-bar">
+          <button class="core-generate-btn" id="core-generate-btn">⚡ Generate Flake</button>
+          <button class="core-copy-btn" id="core-copy-btn" type="button">Copy</button>
+          <button class="core-download-btn" id="core-download-btn" type="button">Download Flake</button>
+          <span class="copy-msg" id="core-copy-msg">Copied!</span>
+        </div>
+        <div class="output-section">
+          <h2>Result</h2>
+          <textarea id="core-output" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 4: Core NF Config -->
+    <div class="panel" id="panel-core-nf-config">
+      <button class="back-btn" onclick="goBack('panel-build-core', ['Home', 'Open5GS', 'Build Core'])">
+        ← Back to Build Core
+      </button>
+      <p class="section-title" id="core-nf-config-title"></p>
+
+      <div class="core-nf-config-actions">
+        <button class="back-btn" id="core-nf-prev-btn">← Previous</button>
+        <div class="core-nf-config-actions-right">
+          <button class="skip-btn" id="core-nf-skip-btn">Skip this NF</button>
+          <button class="undo-skip-btn" id="core-nf-undo-skip-btn" style="display:none;">↩ Undo Skip</button>
+          <button class="next-btn" id="core-nf-next-btn">Next →</button>
+        </div>
+      </div>
+
+      <div class="core-nf-config-body">
+        <p class="core-nf-config-desc">
+          Configure options for <strong id="core-nf-config-name"></strong>.
+          This will be included in your generated flake output.
+        </p>
+        <form id="core-nf-form"></form>
       </div>
     </div>
   </div>
 
+  <script src="nf-specs.js"></script>
   <script src="script.js"></script>
 </body>
 
