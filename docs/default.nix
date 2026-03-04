@@ -26,6 +26,9 @@
 
   rootPath = toString ./..;
 
+  # Add options-form.nix
+  optionsFormLib = import ../lib/options-form.nix {inherit pkgs lib;};
+
   # Helper to evaluate a module and generate docs
   mkModuleDocs = {
     module,
@@ -148,6 +151,10 @@
     module = sgwuModule;
     prefix = "sgwu";
   };
+
+  # All forms from options-form.nix
+  optionsForms = optionsFormLib // {};
+
 in
   lib.fix (self: {
     # Multi-scope search
@@ -257,6 +264,7 @@ in
         fileset = lib.fileset.unions [
           ./mdbook
           ./user-guide
+          ./coreBuilder
         ];
       };
 
@@ -382,6 +390,30 @@ in
         # Add search interface
         mkdir -p $out/search
         cp -rL ${self.search}/* $out/search/
+
+        # Add nixCore flake bulder
+        mkdir -p coreBuilder
+        cp -r $src/coreBuilder/* $out/coreBuilder/
+        mkdir -p $out/coreBuilder/open5gs/{smf,upf,udr,udm,ausf,bsf,nrf,amf,nssf,pcf,pcrf,scp,sepp1,sepp2,hss,mme,sgwc,sgwu}
+
+        cp -r ${optionsForms.smfForm}/* $out/coreBuilder/open5gs/smf/
+        cp -r ${optionsForms.upfForm}/* $out/coreBuilder/open5gs/upf/
+        cp -r ${optionsForms.udrForm}/* $out/coreBuilder/open5gs/udr/
+        cp -r ${optionsForms.udmForm}/* $out/coreBuilder/open5gs/udm/
+        cp -r ${optionsForms.ausfForm}/* $out/coreBuilder/open5gs/ausf/
+        cp -r ${optionsForms.bsfForm}/* $out/coreBuilder/open5gs/bsf/
+        cp -r ${optionsForms.hssForm}/* $out/coreBuilder/open5gs/hss/
+        cp -r ${optionsForms.nrfForm}/* $out/coreBuilder/open5gs/nrf/
+        cp -r ${optionsForms.amfForm}/* $out/coreBuilder/open5gs/amf/
+        cp -r ${optionsForms.nssfForm}/* $out/coreBuilder/open5gs/nssf/
+        cp -r ${optionsForms.pcfForm}/* $out/coreBuilder/open5gs/pcf/
+        cp -r ${optionsForms.pcrfForm}/* $out/coreBuilder/open5gs/pcrf/
+        cp -r ${optionsForms.scpForm}/* $out/coreBuilder/open5gs/scp/
+        cp -r ${optionsForms.sepp1Form}/* $out/coreBuilder/open5gs/sepp1/
+        cp -r ${optionsForms.sepp2Form}/* $out/coreBuilder/open5gs/sepp2/
+        cp -r ${optionsForms.mmeForm}/* $out/coreBuilder/open5gs/mme/
+        cp -r ${optionsForms.sgwcForm}/* $out/coreBuilder/open5gs/sgwc/
+        cp -r ${optionsForms.sgwuForm}/* $out/coreBuilder/open5gs/sgwu/
       '';
     };
 

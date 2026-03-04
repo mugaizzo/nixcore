@@ -4,6 +4,8 @@ Welcome to the NixCore Configuration Documentation.
 
 This documentation covers configuration options for all open source 5G core network components (currently Open5gs, the rest is WIP), managed through Nix modules with full type safety and validation.
 
+You can now use [Flake Builder](./coreBuilder/index.html) to build your own core.
+
 ## Quick Links
 
 - [Getting Started](./getting-started.md) - Learn how to use this configuration system

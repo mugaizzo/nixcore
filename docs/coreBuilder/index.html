@@ -1,0 +1,113 @@
+<!doctype html>
+<html data-theme="navy">
+
+<head>
+  <meta charset="utf-8" />
+  <title>NixCore Flake Builder</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="topbar">
+    <h1>NixCore <span>Flake Builder</span></h1>
+    <div class="theme-switcher">
+      <span>Theme</span>
+      <button class="theme-btn" data-t="light" title="Light"></button>
+      <button class="theme-btn" data-t="rust" title="Rust"></button>
+      <button class="theme-btn" data-t="coal" title="Coal"></button>
+      <button class="theme-btn active" data-t="navy" title="Navy"></button>
+      <button class="theme-btn" data-t="ayu" title="Ayu"></button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="breadcrumb" id="breadcrumb">
+      <span>Home</span>
+    </div>
+
+    <!-- Panel 0: Choose core stack -->
+    <div class="panel active" id="panel-home">
+      <div class="intro">
+        <p>Select a core network stack to get started.</p>
+      </div>
+      <p class="section-title">Core Network Stack</p>
+      <div class="btn-grid three">
+        <button class="card-btn accent-btn" onclick="selectStack('open5gs')">
+          <span class="icon">
+            <img src="open5gs_logo.png" alt="Open5GS" class="nf-logo" />
+          </span>
+          <span class="label">Open5GS</span>
+          <span class="sub">4G &amp; 5G Core</span>
+        </button>
+        <button class="card-btn" onclick="comingSoon('OpenAirInterface Core')">
+          <span class="icon">
+            <img src="oai_logo.png" alt="OpenAirInterface Core" class="nf-logo" />
+          </span>
+          <span class="label">OpenAirInterface Core</span>
+          <span class="sub">5G Core (OAI)</span>
+        </button>
+        <button class="card-btn" onclick="comingSoon('Free5GC')">
+          <span class="icon">
+            <img src="free5gc_logo.png" alt="Free5GC" class="nf-logo" />
+          </span>
+          <span class="label">Free5GC</span>
+          <span class="sub">5G Core</span>
+        </button>
+      </div>
+      <div class="coming-soon" id="coming-soon-msg">
+        <strong>Coming Soon</strong> —
+        <span id="coming-soon-name"></span> support is not yet available. Stay
+        tuned!
+      </div>
+    </div>
+
+    <!-- Panel 1: Open5GS actions -->
+    <div class="panel" id="panel-open5gs">
+      <button class="back-btn" onclick="goBack('panel-home', ['Home'])">
+        ← Back
+      </button>
+      <p class="section-title">Open5GS — What would you like to build?</p>
+      <div class="btn-grid">
+        <button class="card-btn accent-btn" onclick="
+              showPanel('panel-single-nf', ['Home', 'Open5GS', 'Single NF'])
+            ">
+          <span class="icon">⚙️</span>
+          <span class="label">Build a Single NF</span>
+          <span class="sub">Configure one network function</span>
+        </button>
+        <button class="card-btn" onclick="
+              showPanel('panel-build-core', ['Home', 'Open5GS', 'Build Core'])
+            ">
+          <span class="icon">🏗️</span>
+          <span class="label">Build Core</span>
+          <span class="sub">Full core deployment</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel 2: Single NF picker -->
+    <div class="panel" id="panel-single-nf">
+      <button class="back-btn" onclick="goBack('panel-open5gs', ['Home', 'Open5GS'])">
+        ← Back
+      </button>
+      <p class="section-title">Open5GS — Select a Network Function</p>
+      <div class="nf-grid" id="nf-grid"></div>
+    </div>
+
+    <!-- Panel 3: Build Core -->
+    <div class="panel" id="panel-build-core">
+      <button class="back-btn" onclick="goBack('panel-open5gs', ['Home', 'Open5GS'])">
+        ← Back
+      </button>
+      <p class="section-title">Build Core — Coming Soon</p>
+      <div class="coming-soon show">
+        <strong>Coming Soon</strong> — Full core deployment configuration is
+        not yet available.
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
