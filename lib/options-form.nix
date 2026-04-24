@@ -730,7 +730,7 @@
               inputs = {
                 nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
                 nixcore = {
-                  url = "git+https://gitlab.flux.utah.edu/nixcore/nixcore.git";
+                  url = "https://anonymous.4open.science/r/nixcore-6A4F/";
                   inputs.nixpkgs.follows = "nixpkgs";
                 };
               };

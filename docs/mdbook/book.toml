@@ -8,7 +8,7 @@ description = "Comprehensive documentation for SMF configuration using Nix modul
 [output.html]
 site-url = "/nixcore/"
 additional-css = ["custom.css"]
-git-repository-url = "https://gitlab.flux.utah.edu/nixcore/nixcore"
+# git-repository-url = "https://gitlab.flux.utah.edu/nixcore/nixcore"
 # edit-url-template = "https://gitlab.flux.utah.edu/mugahed/nixcore-config-docs/edit/main/{path}"
 
 [output.html.fold]
