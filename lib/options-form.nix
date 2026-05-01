@@ -28,12 +28,9 @@
     getSubOptions = opt:
       if opt ? type
       then let
-        # Prefer nestedTypes.elemType, fall back to deprecated functor.wrapped
         getElemType = t:
           if t ? nestedTypes && t.nestedTypes ? elemType
           then t.nestedTypes.elemType
-          else if t ? functor && t.functor ? wrapped
-          then t.functor.wrapped
           else null;
 
         elemType = getElemType opt.type;
@@ -62,6 +59,34 @@
           else null
       else null;
 
+    # Propagate a parent default attrset into a sanitized node tree so that
+    # leaf fields carry the right leaf option defaults.
+    applyDefaults = node: parentDefault:
+      if parentDefault == null || !(builtins.isAttrs parentDefault)
+      then node
+      else
+        lib.mapAttrs (
+          key: child: let
+            childDefault =
+              if parentDefault ? ${key}
+              then parentDefault.${key}
+              else null;
+          in
+            if child ? __listOfSubmodule
+            then child # list defaults are already embedded
+            else if child ? type # leaf option — patch default
+            then
+              child
+              // {
+                default =
+                  if childDefault != null
+                  then childDefault
+                  else child.default;
+              }
+            else applyDefaults child childDefault # nested attrset — recurse
+        )
+        node;
+
     sanitize = opt:
       if opt ? type && opt.type ? name
       then let
@@ -69,6 +94,17 @@
         filteredSub =
           if sub != null
           then lib.filterAttrs (name: _: name != "_module" && name != "generated") sub
+          else null;
+
+        # Detect a bare submodule: the type itself exposes getSubOptions (not via elemType)
+        bareSubRaw =
+          if filteredSub == null && opt.type ? getSubOptions
+          then let
+            s = opt.type.getSubOptions [];
+          in
+            if s != {}
+            then lib.filterAttrs (name: _: name != "_module" && name != "generated") s
+            else null
           else null;
       in
         if filteredSub != null
@@ -78,6 +114,15 @@
           default = opt.default or [];
           subOptions = lib.mapAttrs (_: subOpt: sanitize subOpt) filteredSub;
         }
+        else if bareSubRaw != null
+        then
+          # Expand bare submodule as a nested attrset of sanitized children,
+          # then patch each leaf's default from the parent's default attrset.
+          let
+            expanded = lib.mapAttrs (_: subOpt: sanitize subOpt) bareSubRaw;
+            parentDefault = opt.default or null;
+          in
+            applyDefaults expanded parentDefault
         else {
           type = opt.type.name;
           description = opt.description or "";
